@@ -153,7 +153,12 @@
             ></p>
             <p class="text-[10px] text-slate-500 mt-1.5">
               <span x-text="s.files.length + ' files'"></span
-              ><span x-show="s.sizeLabel" x-text="' · ' + s.sizeLabel"></span>
+              ><span x-show="s.sizeLabel" x-text="' · ' + s.sizeLabel"></span
+              ><span
+                x-show="s.created"
+                x-text="' · generated ' + s.created"
+                title="Creation date recorded in the SBOM"
+              ></span>
             </p>
           </button>
         </template>

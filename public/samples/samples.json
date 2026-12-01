@@ -6,7 +6,8 @@
     "description": "LVGL demos on M5Stack CoreS3, rebuilt weekly from Zephyr <code>main</code> (<a href=\"https://github.com/zephyrproject-rtos/zephyr/commit/f6d6c71e94a3a6928786a44abde2894b6e97d1cc\" target=\"_blank\" rel=\"noopener\" onclick=\"event.stopPropagation()\"><code>f6d6c71</code></a>).",
     "dir": "samples/zephyr",
     "files": ["app.jsonld", "modules-deps.jsonld", "zephyr.jsonld", "build.jsonld"],
-    "size": 2644512
+    "size": 2644512,
+    "created": "2026-12-01"
   },
   {
     "id": "zephyr-experimental",
@@ -22,7 +23,8 @@
       "safety.jsonld",
       "sdk.jsonld"
     ],
-    "size": 10157669
+    "size": 10157669,
+    "created": "2026-08-30"
   },
   {
     "id": "linux",
@@ -31,7 +33,8 @@
     "description": "Linux kernel build: source tree, build environment, and <code>bzImage</code> output.",
     "dir": "samples/linux",
     "files": ["sbom-source.spdx.json", "sbom-output.spdx.json", "sbom-build.spdx.json"],
-    "size": 8577509
+    "size": 8577509,
+    "created": "2026-06-24"
   },
   {
     "id": "yocto",
@@ -41,7 +44,8 @@
     "dir": "samples/yocto",
     "files": ["core-image-minimal-1-0-0-0-20260321-1540.spdx.json"],
     "size": 15914617,
-    "disabled": true
+    "disabled": true,
+    "created": "2026-02-09"
   },
   {
     "id": "yocto6",
@@ -50,7 +54,8 @@
     "description": "Full SPDX3 SBOM for a <code>core-image-minimal</code> targeting <code>qemux86-64</code>.",
     "dir": "samples/yocto6",
     "files": ["core-image-minimal-qemux86-64.rootfs-20260713122608.spdx.json"],
-    "size": 987612704
+    "size": 987612704,
+    "created": "2026-07-13"
   },
   {
     "id": "android",
@@ -59,7 +64,8 @@
     "description": "AOSP <a href=\"https://source.android.com/docs/setup/create/create-sbom?hl=en#obtain\" target=\"_blank\" rel=\"noopener\" onclick=\"event.stopPropagation()\">release build SBOM</a>, converted from SPDX 2.x to 3.0.",
     "dir": "samples/android",
     "files": ["aosp-android-latest-release.jsonld"],
-    "size": 51353598
+    "size": 51353598,
+    "created": "2026-06-17"
   },
   {
     "id": "ansible",
@@ -71,7 +77,8 @@
       "ansible-automation-platform-2.6.spdx3.jsonld",
       "ansible-automation-platform-2.6-vex.spdx3.jsonld"
     ],
-    "size": 173539928
+    "size": 173539928,
+    "created": "2026-07-05"
   },
   {
     "id": "docker",
@@ -80,7 +87,8 @@
     "description": "Ubuntu 24.04 container image scanned by Syft: Debian packages, files, and dependency graph.",
     "dir": "samples/docker",
     "files": ["ubuntu-24.04-linux-amd64.spdx3.jsonld"],
-    "size": 5429000
+    "size": 5429000,
+    "created": "2026-07-02"
   },
   {
     "id": "trivy",
@@ -89,7 +97,8 @@
     "description": "Ubuntu 26.04 image scanned by Trivy for vulnerabilities (<code>trivy image --format cyclonedx --scanners vuln</code>), converted from CycloneDX to SPDX 3.0.",
     "dir": "samples/trivy",
     "files": ["trivy-ubuntu-26-bom.spdx3.json"],
-    "size": 793302
+    "size": 793302,
+    "created": "2026-07-03"
   },
   {
     "id": "kubernetes",
@@ -98,7 +107,8 @@
     "description": "Kubernetes v1.35.3 release SBOM.",
     "dir": "samples/kubernetes",
     "files": ["kubernetes_1_35_3_spdx.jsonld"],
-    "size": 61680870
+    "size": 61680870,
+    "created": "2026-03-22"
   },
   {
     "id": "windows",
@@ -107,7 +117,8 @@
     "description": "Windows 11 install media manifest (as found in <code>sources/_manifest</code>), converted from SPDX 2.2 to SPDX 3.0.",
     "dir": "samples/windows",
     "files": ["windows-11.spdx3.json"],
-    "size": 2010114
+    "size": 2010114,
+    "created": "2026-02-20"
   },
   {
     "id": "vuejs",
@@ -116,7 +127,8 @@
     "description": "A demo Vue.js app scaffolded with <code>npm create vue@latest</code>, SBOM obtained with <code>cdxgen</code>.",
     "dir": "samples/vuejs",
     "files": ["vuej-demo-sbom.spdx3.jsonld"],
-    "size": 1466809
+    "size": 1466809,
+    "created": "2026-07-02"
   },
   {
     "id": "jenkins",
@@ -125,7 +137,8 @@
     "description": "Jenkins core Maven build. SBOM captured with the <code>spdx-maven-plugin</code>.",
     "dir": "samples/jenkins",
     "files": ["org.jenkins-ci.main_jenkins-parent-2.572-SNAPSHOT.spdx3.json-ld.json"],
-    "size": 364039
+    "size": 364039,
+    "created": "2026-07-02"
   },
   {
     "id": "ai",
@@ -134,7 +147,8 @@
     "description": "AI-BOM for the SimpleHTR handwriting model, using the SPDX AI and Dataset profiles.",
     "dir": "samples/ai",
     "files": ["simplehtr-example.spdx3.json"],
-    "size": 73134
+    "size": 73134,
+    "created": "2024-05-09"
   },
   {
     "id": "functional-safety",
@@ -143,7 +157,8 @@
     "description": "Synthetic AEB safety case with requirements, verification, evidence, and traceability.",
     "dir": "samples/functional-safety",
     "files": ["aeb-safety-case.spdx3.jsonld"],
-    "size": 471062
+    "size": 471062,
+    "created": "2026-07-05"
   },
   {
     "id": "supply-chain",
@@ -153,7 +168,8 @@
     "description": "Synthetic SPDX 3.1 SupplyChain sample for an industrial edge gateway: HBOM/SBOM, custody, transport, quarantine, resolution, and deployment.",
     "dir": "samples/supply-chain",
     "files": ["arborlink-sg1-supply-chain.spdx3.jsonld"],
-    "size": 165625
+    "size": 165625,
+    "created": "2026-07-06"
   },
   {
     "id": "basil",
@@ -162,7 +178,8 @@
     "description": "Official BASIL example export: a software component mapped onto sections of the <a href=\"https://github.com/elisa-tech/BASIL\" target=\"_blank\" rel=\"noopener\">BASIL README</a>.",
     "dir": "samples/basil",
     "files": ["spdx.jsonld"],
-    "size": 13290
+    "size": 13290,
+    "created": "2025-10-02"
   },
   {
     "id": "paper-plane",
@@ -171,6 +188,7 @@
     "description": "Minimalistic paper plane supply chain sample showing design, folding, and flight testing. (Other complex samples are commented out in the manifest.)",
     "dir": "samples/paper-plane",
     "files": ["paper-plane-supply-chain.spdx3.jsonld"],
-    "size": 32051
+    "size": 32051,
+    "created": "2026-07-07"
   }
 ]

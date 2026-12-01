@@ -6,7 +6,8 @@
  *
  * Replaces the .jsonld files in public/samples/zephyr/ with the ones in
  * --spdx-dir, then updates the sample's entry in public/samples/samples.json
- * (file list, total size, and a description naming the Zephyr commit).
+ * (file list, total size, generation date, and a description naming the Zephyr
+ * commit).
  */
 import { copyFileSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -66,6 +67,7 @@ entry.description =
   `<code>${sha.slice(0, 7)}</code></a>).`;
 entry.files = files;
 entry.size = size;
+entry.created = new Date().toISOString().slice(0, 10);
 
 const config = (await resolveConfig(manifestPath)) || {};
 writeFileSync(
