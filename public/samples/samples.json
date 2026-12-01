@@ -118,7 +118,7 @@
     "dir": "samples/windows",
     "files": ["windows-11.spdx3.json"],
     "size": 2010114,
-    "created": "2026-02-20"
+    "created": "2026-07-04"
   },
   {
     "id": "vuejs",
@@ -148,7 +148,7 @@
     "dir": "samples/ai",
     "files": ["simplehtr-example.spdx3.json"],
     "size": 73134,
-    "created": "2024-05-09"
+    "created": "2026-07-04"
   },
   {
     "id": "functional-safety",
