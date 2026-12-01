@@ -3,10 +3,10 @@
     "id": "zephyr",
     "name": "Zephyr RTOS",
     "emoji": "🪁",
-    "description": "A Zephyr application targeting an ESP32 board, and using LVGL for the GUI.",
+    "description": "LVGL demos on M5Stack CoreS3, rebuilt weekly from Zephyr <code>main</code> (<a href=\"https://github.com/zephyrproject-rtos/zephyr/commit/f6d6c71e94a3a6928786a44abde2894b6e97d1cc\" target=\"_blank\" rel=\"noopener\" onclick=\"event.stopPropagation()\"><code>f6d6c71</code></a>).",
     "dir": "samples/zephyr",
     "files": ["app.jsonld", "modules-deps.jsonld", "zephyr.jsonld", "build.jsonld"],
-    "size": 1777297
+    "size": 2644512
   },
   {
     "id": "zephyr-experimental",
