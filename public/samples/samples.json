@@ -3,11 +3,11 @@
     "id": "zephyr",
     "name": "Zephyr RTOS",
     "emoji": "🪁",
-    "description": "LVGL demos on M5Stack CoreS3, rebuilt weekly from Zephyr <code>main</code> (<a href=\"https://github.com/zephyrproject-rtos/zephyr/commit/f6d6c71e94a3a6928786a44abde2894b6e97d1cc\" target=\"_blank\" rel=\"noopener\" onclick=\"event.stopPropagation()\"><code>f6d6c71</code></a>).",
+    "description": "LVGL demos on M5Stack CoreS3, rebuilt weekly from Zephyr <code>main</code> (<a href=\"https://github.com/zephyrproject-rtos/zephyr/commit/c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6\" target=\"_blank\" rel=\"noopener\" onclick=\"event.stopPropagation()\"><code>c0c6a14</code></a>).",
     "dir": "samples/zephyr",
     "files": ["app.jsonld", "modules-deps.jsonld", "zephyr.jsonld", "build.jsonld"],
     "size": 2644512,
-    "created": "2026-12-01"
+    "created": "2026-12-07"
   },
   {
     "id": "zephyr-experimental",

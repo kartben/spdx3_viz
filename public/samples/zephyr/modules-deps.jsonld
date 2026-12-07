@@ -3,56 +3,56 @@
   "@graph": [
     {
       "type": "Organization",
-      "spdxId": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/agents/the-zephyr-project",
-      "creationInfo": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/creationinfo",
+      "spdxId": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/agents/the-zephyr-project",
+      "creationInfo": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/creationinfo",
       "name": "The Zephyr Project"
     },
     {
       "type": "SoftwareAgent",
-      "spdxId": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/agents/west-spdx-agent",
-      "creationInfo": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/creationinfo",
+      "spdxId": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/agents/west-spdx-agent",
+      "creationInfo": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/creationinfo",
       "name": "West SPDX Generator"
     },
     {
       "type": "CreationInfo",
-      "@id": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/creationinfo",
-      "created": "2026-12-01T17:19:03Z",
+      "@id": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/creationinfo",
+      "created": "2026-12-07T05:45:03Z",
       "createdBy": [
-        "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/agents/west-spdx-agent",
-        "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/agents/the-zephyr-project"
+        "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/agents/west-spdx-agent",
+        "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/agents/the-zephyr-project"
       ],
       "createdUsing": [
-        "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/tools/west-spdx"
+        "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/tools/west-spdx"
       ],
       "specVersion": "3.0.1"
     },
     {
       "type": "simplelicensing_LicenseExpression",
-      "spdxId": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/licenses/CC0-1.0",
+      "spdxId": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/licenses/CC0-1.0",
       "simplelicensing_licenseExpression": "CC0-1.0",
-      "creationInfo": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/creationinfo"
+      "creationInfo": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/creationinfo"
     },
     {
       "type": "SpdxDocument",
-      "spdxId": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/modules-deps/documents/modules-deps",
-      "dataLicense": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/licenses/CC0-1.0",
+      "spdxId": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/modules-deps/documents/modules-deps",
+      "dataLicense": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/licenses/CC0-1.0",
       "element": [
-        "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/agents/west-spdx-agent",
-        "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/tools/west-spdx",
-        "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/agents/the-zephyr-project",
-        "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/packages/zephyr-deps",
-        "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/packages/hal-espressif-deps",
-        "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/packages/lvgl-deps",
-        "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/relationships/3",
-        "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/relationships/4",
-        "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/relationships/1022",
-        "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/relationships/1023",
-        "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/relationships/1024",
-        "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/relationships/1025",
-        "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/relationships/1026",
-        "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/relationships/1027",
-        "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/licenses/CC0-1.0",
-        "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/modules-deps/documents/modules-deps/sbom"
+        "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/agents/west-spdx-agent",
+        "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/tools/west-spdx",
+        "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/agents/the-zephyr-project",
+        "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/packages/zephyr-deps",
+        "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/packages/hal-espressif-deps",
+        "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/packages/lvgl-deps",
+        "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/relationships/3",
+        "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/relationships/4",
+        "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/relationships/1022",
+        "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/relationships/1023",
+        "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/relationships/1024",
+        "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/relationships/1025",
+        "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/relationships/1026",
+        "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/relationships/1027",
+        "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/licenses/CC0-1.0",
+        "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/modules-deps/documents/modules-deps/sbom"
       ],
       "profileConformance": [
         "core",
@@ -60,35 +60,35 @@
         "simpleLicensing"
       ],
       "rootElement": [
-        "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/modules-deps/documents/modules-deps/sbom"
+        "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/modules-deps/documents/modules-deps/sbom"
       ],
-      "creationInfo": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/creationinfo",
+      "creationInfo": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/creationinfo",
       "name": "Zephyr Module Dependencies"
     },
     {
       "type": "software_Sbom",
-      "spdxId": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/modules-deps/documents/modules-deps/sbom",
+      "spdxId": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/modules-deps/documents/modules-deps/sbom",
       "software_sbomType": [
         "build"
       ],
       "rootElement": [
-        "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/packages/zephyr-deps",
-        "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/packages/hal-espressif-deps",
-        "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/packages/lvgl-deps"
+        "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/packages/zephyr-deps",
+        "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/packages/hal-espressif-deps",
+        "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/packages/lvgl-deps"
       ],
-      "creationInfo": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/creationinfo",
+      "creationInfo": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/creationinfo",
       "name": "Zephyr Module Dependencies"
     },
     {
       "type": "software_Package",
-      "spdxId": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/packages/hal-espressif-deps",
+      "spdxId": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/packages/hal-espressif-deps",
       "software_downloadLocation": "git+https://github.com/zephyrproject-rtos/hal_espressif@fbedea549fe9ca468af44588771ed257c2dbc6f1",
       "software_packageVersion": "fbedea549fe9ca468af44588771ed257c2dbc6f1",
       "software_copyrightText": "NOASSERTION",
       "software_primaryPurpose": "library",
-      "suppliedBy": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/agents/the-zephyr-project",
+      "suppliedBy": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/agents/the-zephyr-project",
       "comment": "Reference-only dependency package: identifies an upstream Zephyr module (download location, and PURL/CPE where known) for supply-chain and vulnerability tracking. One is emitted for every module in the west manifest, whether or not its code is built, and it carries no files.",
-      "creationInfo": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/creationinfo",
+      "creationInfo": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/creationinfo",
       "externalIdentifier": [
         {
           "type": "ExternalIdentifier",
@@ -100,14 +100,14 @@
     },
     {
       "type": "software_Package",
-      "spdxId": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/packages/lvgl-deps",
+      "spdxId": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/packages/lvgl-deps",
       "software_downloadLocation": "git+https://github.com/zephyrproject-rtos/lvgl@c9ffd4692de246eb911c7ba49b78a331b2c63c74",
       "software_packageVersion": "c9ffd4692de246eb911c7ba49b78a331b2c63c74",
       "software_copyrightText": "NOASSERTION",
       "software_primaryPurpose": "library",
-      "suppliedBy": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/agents/the-zephyr-project",
+      "suppliedBy": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/agents/the-zephyr-project",
       "comment": "Reference-only dependency package: identifies an upstream Zephyr module (download location, and PURL/CPE where known) for supply-chain and vulnerability tracking. One is emitted for every module in the west manifest, whether or not its code is built, and it carries no files.",
-      "creationInfo": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/creationinfo",
+      "creationInfo": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/creationinfo",
       "externalIdentifier": [
         {
           "type": "ExternalIdentifier",
@@ -119,19 +119,19 @@
     },
     {
       "type": "software_Package",
-      "spdxId": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/packages/zephyr-deps",
-      "software_downloadLocation": "git+https://github.com/zephyrproject-rtos/zephyr@f6d6c71e94a3a6928786a44abde2894b6e97d1cc",
+      "spdxId": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/packages/zephyr-deps",
+      "software_downloadLocation": "git+https://github.com/zephyrproject-rtos/zephyr@c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6",
       "software_packageVersion": "4.5.99",
       "software_copyrightText": "NOASSERTION",
       "software_primaryPurpose": "library",
-      "suppliedBy": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/agents/the-zephyr-project",
+      "suppliedBy": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/agents/the-zephyr-project",
       "comment": "Reference-only package for the Zephyr RTOS itself, the common dependency shared by every module dependency package; it carries no files.",
-      "creationInfo": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/creationinfo",
+      "creationInfo": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/creationinfo",
       "externalIdentifier": [
         {
           "type": "ExternalIdentifier",
           "externalIdentifierType": "packageUrl",
-          "identifier": "pkg:github/zephyrproject-rtos/zephyr@f6d6c71e94a3a6928786a44abde2894b6e97d1cc"
+          "identifier": "pkg:github/zephyrproject-rtos/zephyr@c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6"
         },
         {
           "type": "ExternalIdentifier",
@@ -143,88 +143,88 @@
     },
     {
       "type": "Relationship",
-      "spdxId": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/relationships/1022",
-      "from": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/packages/zephyr-deps",
+      "spdxId": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/relationships/1022",
+      "from": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/packages/zephyr-deps",
       "relationshipType": "hasConcludedLicense",
       "to": [
         "expandedlicensing_NoAssertionLicense"
       ],
-      "creationInfo": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/creationinfo"
+      "creationInfo": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/creationinfo"
     },
     {
       "type": "Relationship",
-      "spdxId": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/relationships/1023",
-      "from": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/packages/zephyr-deps",
+      "spdxId": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/relationships/1023",
+      "from": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/packages/zephyr-deps",
       "relationshipType": "hasDeclaredLicense",
       "to": [
         "expandedlicensing_NoAssertionLicense"
       ],
-      "creationInfo": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/creationinfo"
+      "creationInfo": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/creationinfo"
     },
     {
       "type": "Relationship",
-      "spdxId": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/relationships/1024",
-      "from": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/packages/hal-espressif-deps",
+      "spdxId": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/relationships/1024",
+      "from": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/packages/hal-espressif-deps",
       "relationshipType": "hasConcludedLicense",
       "to": [
         "expandedlicensing_NoAssertionLicense"
       ],
-      "creationInfo": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/creationinfo"
+      "creationInfo": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/creationinfo"
     },
     {
       "type": "Relationship",
-      "spdxId": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/relationships/1025",
-      "from": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/packages/hal-espressif-deps",
+      "spdxId": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/relationships/1025",
+      "from": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/packages/hal-espressif-deps",
       "relationshipType": "hasDeclaredLicense",
       "to": [
         "expandedlicensing_NoAssertionLicense"
       ],
-      "creationInfo": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/creationinfo"
+      "creationInfo": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/creationinfo"
     },
     {
       "type": "Relationship",
-      "spdxId": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/relationships/1026",
-      "from": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/packages/lvgl-deps",
+      "spdxId": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/relationships/1026",
+      "from": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/packages/lvgl-deps",
       "relationshipType": "hasConcludedLicense",
       "to": [
         "expandedlicensing_NoAssertionLicense"
       ],
-      "creationInfo": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/creationinfo"
+      "creationInfo": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/creationinfo"
     },
     {
       "type": "Relationship",
-      "spdxId": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/relationships/1027",
-      "from": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/packages/lvgl-deps",
+      "spdxId": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/relationships/1027",
+      "from": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/packages/lvgl-deps",
       "relationshipType": "hasDeclaredLicense",
       "to": [
         "expandedlicensing_NoAssertionLicense"
       ],
-      "creationInfo": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/creationinfo"
+      "creationInfo": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/creationinfo"
     },
     {
       "type": "Relationship",
-      "spdxId": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/relationships/3",
-      "from": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/packages/zephyr-deps",
+      "spdxId": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/relationships/3",
+      "from": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/packages/zephyr-deps",
       "relationshipType": "dependsOn",
       "to": [
-        "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/packages/hal-espressif-deps"
+        "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/packages/hal-espressif-deps"
       ],
-      "creationInfo": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/creationinfo"
+      "creationInfo": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/creationinfo"
     },
     {
       "type": "Relationship",
-      "spdxId": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/relationships/4",
-      "from": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/packages/zephyr-deps",
+      "spdxId": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/relationships/4",
+      "from": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/packages/zephyr-deps",
       "relationshipType": "dependsOn",
       "to": [
-        "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/packages/lvgl-deps"
+        "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/packages/lvgl-deps"
       ],
-      "creationInfo": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/creationinfo"
+      "creationInfo": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/creationinfo"
     },
     {
       "type": "Tool",
-      "spdxId": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/tools/west-spdx",
-      "creationInfo": "http://spdx.org/spdxdocs/zephyr-f6d6c71e94a3a6928786a44abde2894b6e97d1cc/creationinfo",
+      "spdxId": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/tools/west-spdx",
+      "creationInfo": "http://spdx.org/spdxdocs/zephyr-c0c6a148d4a0e9204314b2c89dfc422ff22dbaa6/creationinfo",
       "externalIdentifier": [
         {
           "type": "ExternalIdentifier",
