@@ -30,8 +30,22 @@ Open the [hosted visualizer](https://kartben.github.io/spdx3_viz/), then drop on
 several files is useful when an SBOM is split across source, build, and output documents.
 
 Everything needed to parse and explore your SBOM runs in the browser. The app only makes external
-requests when you choose a bundled sample or when it looks up optional public metadata, such as SPDX
-license text or a CVE record.
+requests when you choose a bundled sample, open documents from a link (below), or when it looks up
+optional public metadata, such as SPDX license text or a CVE record.
+
+### Open SBOMs from a link
+
+A link can name the documents to open, with one `url` parameter per document:
+
+```text
+https://kartben.github.io/spdx3_viz/?url=https://example.com/sbom/app.jsonld&url=https://example.com/sbom/build.jsonld
+```
+
+The visualizer names the hosts and waits for you to click **Open** before it fetches anything. It
+accepts at most 16 `https://` URLs without credentials, sends no cookies or `Referer`, and stops a
+download past 256 MiB. The server must allow cross-origin requests: it has to send an
+`Access-Control-Allow-Origin` header that covers `https://kartben.github.io` (`*` does). The
+documents then go through the same parsing and rendering as a file you drop.
 
 ## Run locally
 

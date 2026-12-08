@@ -19,6 +19,52 @@
         Multiple files will be merged &mdash; cross-references resolved automatically
       </p>
     </div>
+    <!-- `?url=` documents, shown before anything is fetched: a link alone never
+         downloads a document, and the hosts are named so the user knows whose
+         content is about to be rendered. -->
+    <div
+      x-show="remoteRequest"
+      class="mb-6 rounded-2xl border border-blue-500/40 bg-blue-500/10 p-5 text-left"
+    >
+      <p class="text-sm font-medium text-white" x-text="remoteRequestSummary"></p>
+      <ul class="mt-2 space-y-0.5 font-mono text-xs text-slate-300">
+        <template x-for="f in remoteRequest?.files || []" :key="f.url">
+          <li class="truncate" :title="f.url" x-text="f.name"></li>
+        </template>
+      </ul>
+      <p
+        x-show="remoteRequest?.refused.length"
+        class="mt-2 text-xs text-amber-300 wrap-break-word"
+        x-text="remoteRefusedSummary"
+      ></p>
+      <p class="mt-3 text-xs text-slate-400">
+        Your browser downloads them straight from that site. Open them only if you trust the link.
+      </p>
+      <div class="mt-4 flex gap-2">
+        <button
+          type="button"
+          @click="loadRemote()"
+          :disabled="loadingRemote || !remoteRequest?.files.length"
+          class="px-4 py-1.5 rounded-lg text-sm font-medium bg-blue-600 hover:bg-blue-500 text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-blue-600"
+        >
+          Open
+        </button>
+        <button
+          type="button"
+          @click="dismissRemote()"
+          class="px-4 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-700 transition-colors"
+        >
+          Cancel
+        </button>
+      </div>
+      <p
+        x-show="remoteError"
+        class="mt-3 text-xs text-red-400 wrap-break-word"
+        role="alert"
+        x-text="remoteError"
+      ></p>
+    </div>
+
     <div
       class="drop-zone rounded-2xl p-12 text-center"
       id="dropZone"

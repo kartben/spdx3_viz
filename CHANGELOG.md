@@ -9,6 +9,7 @@ via the "What's new" link.
 - **Added:** Security view can scope findings to one artifact.
 - **Added:** Graph previews related nodes on hover, pans along a trail.
 - **Added:** BASIL example design SBOM sample.
+- **Added:** `?url=` links open SBOMs hosted on other sites.
 - **Improved:** Zephyr sample carries VEX statements and fuller NTIA fields.
 - **Improved:** Snippets show byte ranges and fetch source from URLs.
 - **Fixed:** Graph shows `hasTestCase` edges and snippet hubs (e.g. BASIL).
