@@ -20,6 +20,7 @@ export * from './osv.js';
 export * from './nvd.js';
 export * from './nvd-bundle.js';
 export * from './share.js';
+export * from './remote.js';
 export * from './quality.js';
 export * from './impact.js';
 export * from './heatmap.js';

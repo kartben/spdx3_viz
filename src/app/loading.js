@@ -1,7 +1,14 @@
 /* File loading and parse orchestration: reading files/samples, driving the
    progress bar, and applying the worker's parsed result to component state. */
 
-import { parseShareHash } from '../lib/index.js';
+import {
+  parseRemoteRequest,
+  parseShareHash,
+  REMOTE_FETCH_INIT,
+  REMOTE_MAX_BYTES,
+  REMOTE_MAX_FILES,
+  withoutRemoteUrls
+} from '../lib/index.js';
 import { STREAM_THRESHOLD } from '../parser/limits.js';
 import { nextPaint } from './paint.js';
 
@@ -154,9 +161,29 @@ export const loadingMixin = {
   get hasOwnLoadedFiles() {
     return this.loadedFiles.some((f) => !f.src);
   },
+  // The `?url=` card's heading and its note on the URLs it will not fetch.
+  get remoteRequestSummary() {
+    const request = this.remoteRequest;
+    if (!request) return '';
+    const n = request.files.length;
+    if (!n) return 'This link names no SBOM document that can be opened.';
+    return `This link opens ${n} SBOM document${n === 1 ? '' : 's'} from ${request.hosts.join(', ')}:`;
+  },
+  get remoteRefusedSummary() {
+    const n = this.remoteRequest?.refused.length || 0;
+    if (!n) return '';
+    return (
+      `${n} URL${n === 1 ? '' : 's'} left out: only https:// URLs without credentials, ` +
+      `at most ${REMOTE_MAX_FILES} documents.`
+    );
+  },
   // The header chip's tooltip: every loaded file, the user's own ones marked.
   get loadedFilesTooltip() {
-    const names = this.loadedFiles.map((f) => (f.src ? f.name : `${f.name} (your file)`));
+    const names = this.loadedFiles.map((f) => {
+      if (f.src) return f.name;
+      if (f.url) return `${f.name} (from ${new URL(f.url).host})`;
+      return `${f.name} (your file)`;
+    });
     return `${names.join('\n')}\n\nClick to view the raw JSON-LD`;
   },
 
@@ -176,10 +203,70 @@ export const loadingMixin = {
       /* demos just won't show if the manifest is missing */
     }
   },
-  // Startup: a share link in the URL auto-loads its sample, then _applyDeepLink
-  // restores the view/element once parsing completes.
+  // Startup: `?url=` documents wait on the landing screen for the user to open
+  // them; otherwise a share link in the URL auto-loads its sample, then
+  // _applyDeepLink restores the view/element once parsing completes.
   _maybeLoadFromUrl() {
+    const request = parseRemoteRequest(location.search);
+    if (request) {
+      this.remoteRequest = request;
+      return;
+    }
     this._followShareHash();
+  },
+  // Fetches the `?url=` documents the user agreed to open. A link alone never
+  // gets this far: fetching names the viewer's IP to every host in the list,
+  // and the documents are as untrusted as any dropped file, so the landing
+  // screen shows the hosts and waits for a click.
+  async loadRemote() {
+    const request = this.remoteRequest;
+    if (!request || !request.files.length || this.loadingRemote) return;
+    const label = request.hosts.join(', ');
+    this.loadingRemote = true;
+    this.remoteError = '';
+    this.parseError = '';
+    this._beginParseSession();
+    this.progressPhase = 'Downloading…';
+    this.progressDetail = label;
+    this._downloadShare = downloadShareFor(0);
+    this._startStartupRamp();
+    downloadAbort = new AbortController();
+    try {
+      const loaded = await this._downloadFiles(
+        request.files.map((f) => ({
+          name: f.name,
+          path: f.url,
+          expectedSize: 0,
+          remote: true
+        })),
+        (fraction, received, total) =>
+          this._onDownloadProgress({ name: label }, fraction, received, total),
+        downloadAbort.signal
+      );
+      this.remoteRequest = null;
+      this.loadedFiles = loaded;
+      this.loadedSampleId = null;
+      this.rebuildFromLoadedFiles();
+    } catch (err) {
+      if (err && err.name === 'AbortError') return; // canceled: cancelParse reset the UI
+      this._stopStartupRamp();
+      this.parsing = false;
+      this.progressEta = null;
+      this.remoteError = err?.message || 'Download failed';
+    } finally {
+      this.loadingRemote = false;
+    }
+  },
+  // Declines the `?url=` documents and drops them from the address bar, so a
+  // reload does not ask again.
+  dismissRemote() {
+    this.remoteRequest = null;
+    this.remoteError = '';
+    history.replaceState(
+      history.state,
+      '',
+      location.pathname + withoutRemoteUrls(location.search) + location.hash
+    );
   },
   // Applies the current location.hash: loads its sample if needed, or restores
   // the spot when that sample is already open. Used on startup and when the
@@ -311,8 +398,12 @@ export const loadingMixin = {
   //
   // `onFraction` receives the batch's overall 0..1 progress. It is summed from
   // the per-file fractions because overlapping requests have no "file 2 of 3"
-  // position to report. A rejected fetch rejects the batch, which is what both
-  // callers already treat as a failed load.
+  // position to report. A rejected fetch rejects the batch, which is what every
+  // caller already treats as a failed load.
+  //
+  // An entry with `remote` is a `?url=` document on another site: it is fetched
+  // with REMOTE_FETCH_INIT, capped at REMOTE_MAX_BYTES, and tagged with `url`
+  // rather than `src`, since it is not one of the bundled samples.
   async _downloadFiles(entries, onFraction, signal) {
     const fractions = new Array(entries.length).fill(0);
     const bytesIn = new Array(entries.length).fill(0);
@@ -325,18 +416,30 @@ export const loadingMixin = {
       onFraction(sum(fractions) / (entries.length || 1), sum(bytesIn), sum(bytesOf));
     };
     return Promise.all(
-      entries.map(async ({ name, path, expectedSize }, i) => {
-        const res = await fetch(path, { signal });
+      entries.map(async ({ name, path, expectedSize, remote = false }, i) => {
+        let res;
+        try {
+          res = await fetch(path, remote ? { ...REMOTE_FETCH_INIT, signal } : { signal });
+        } catch (err) {
+          if (!remote || (err && err.name === 'AbortError')) throw err;
+          // A CORS refusal and a network failure look the same from here.
+          throw new Error(
+            `${name}: could not fetch it from ${new URL(path).host}. The site must be ` +
+              'reachable and allow cross-origin requests (Access-Control-Allow-Origin).'
+          );
+        }
         if (!res.ok) throw new Error(`${name} (HTTP ${res.status})`);
         const result = await this._readResponseWithProgress(
           res,
           (f, received, total) => advance(i, f, received, total),
-          expectedSize
+          expectedSize,
+          remote ? REMOTE_MAX_BYTES : 0
         );
+        const where = remote ? { url: path } : { src: path };
         return tagLoadedFile(
           typeof result === 'string'
-            ? { name, text: result, src: path }
-            : { name, blob: result, src: path, size: result.size }
+            ? { name, text: result, ...where }
+            : { name, blob: result, ...where, size: result.size }
         );
       })
     );
@@ -354,10 +457,18 @@ export const loadingMixin = {
   // Content-Length is the *compressed* size (~72 MB for the 988 MB Yocto SBOM)
   // while the body reader yields decompressed bytes, which would peg the bar at
   // 100% after ~7% of the real download and then look stuck.
-  async _readResponseWithProgress(res, onFraction, expectedSize = 0) {
+  //
+  // A nonzero `maxBytes` caps the body: the read stops, and the load fails, as
+  // soon as more has arrived. Content-Length is only a hint here (compressed,
+  // or absent), so the count is of the bytes actually read.
+  async _readResponseWithProgress(res, onFraction, expectedSize = 0, maxBytes = 0) {
     const total = expectedSize || Number(res.headers.get('Content-Length')) || 0;
-    if (!res.body || !total) {
+    const tooLarge = () =>
+      new Error(`${res.url || 'The document'} is larger than ${formatBytes(maxBytes)}`);
+    if (maxBytes && total > maxBytes) throw tooLarge();
+    if (!res.body || (!total && !maxBytes)) {
       const blob = await res.blob();
+      if (maxBytes && blob.size > maxBytes) throw tooLarge();
       onFraction(1, blob.size, blob.size);
       return blob.size >= INLINE_TEXT_MAX ? blob : blob.text();
     }
@@ -367,9 +478,13 @@ export const loadingMixin = {
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
-      chunks.push(value);
       received += value.length;
-      onFraction(Math.min(1, received / total), received, total);
+      if (maxBytes && received > maxBytes) {
+        reader.cancel().catch(() => {});
+        throw tooLarge();
+      }
+      chunks.push(value);
+      onFraction(total ? Math.min(1, received / total) : 0, received, total);
     }
     // A finished file is a finished file, whatever `total` predicted. Sample
     // sizes are split evenly across a multi-file sample, so a file smaller than

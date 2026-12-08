@@ -25,9 +25,11 @@ export function createState() {
   return {
     // State
     dataLoaded: false,
-    // [{name, text, src?}]: one entry per loaded file. `src` is the sample path
-    // a file was fetched from (absent for user files), which is what lets the
-    // Add files picker gray out what the document already holds.
+    // [{name, text, src?, url?}]: one entry per loaded file. `src` is the sample
+    // path a file was fetched from (absent for user files), which is what lets
+    // the Add files picker gray out what the document already holds. `url` marks
+    // a document fetched from another site through `?url=`: it counts as one of
+    // the user's own files, since nothing vouches for it.
     loadedFiles: [],
     samples: [], // bundled demo sets, loaded from samples/samples.json
     loadingSample: null, // id of the sample currently being fetched
@@ -45,6 +47,11 @@ export function createState() {
     _pendingDeepLink: null, // parsed share hash to apply once the sample finishes parsing
     _lastWrittenHash: '', // last fragment we wrote via history; hashchange ignores it
     sampleError: '',
+    // `?url=` documents waiting for the user's go-ahead before anything is
+    // fetched: {files: [{name, url, host}], hosts, refused} (lib/remote.js).
+    remoteRequest: null,
+    loadingRemote: false,
+    remoteError: '',
     parsing: false, // true while loading/parsing a freshly loaded SBOM
     parseError: '',
     progress: 0, // 0..1 overall load progress (download → JSON → graph → index)
