@@ -56,7 +56,14 @@
                   class="justify-self-start text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-sm"
                   :class="changelogTagColor(item.tag)"
                 ></span>
-                <span x-text="item.text"></span>
+                <span>
+                  <template x-for="(seg, j) in changelogSegments(item.text)" :key="j">
+                    <span
+                      :class="seg.code ? 'font-mono text-[0.85em] text-slate-200 bg-slate-700/50 rounded-sm px-1 py-0.5' : ''"
+                      x-text="seg.text"
+                    ></span>
+                  </template>
+                </span>
               </li>
             </template>
           </ul>
