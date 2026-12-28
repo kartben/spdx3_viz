@@ -301,8 +301,8 @@ function neighbours(ctx, rel, dir) {
     for (const r of dir === 'out' ? ctx.relFrom(id) : ctx.relTo(id)) {
       if (rel && r.relationshipType !== rel) continue;
       if (dir === 'in') out.push(r.from);
-      else if (Array.isArray(r.to)) out.push(...r.to);
-      else out.push(r.to);
+      // One by one: a root can list more elements than a call takes arguments.
+      else for (const to of Array.isArray(r.to) ? r.to : [r.to]) out.push(to);
     }
     return out;
   };

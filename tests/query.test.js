@@ -194,6 +194,18 @@ test('uses and usedby follow every dependency edge, through cycles', () => {
   assert.deepEqual(ids('->+(name:mbedtls) name:app'), ['p:app']);
 });
 
+test('a relationship may list more elements than a call takes arguments', () => {
+  const many = Array.from({ length: 300_000 }, (_, i) => `x${i}`);
+  const rel = { from: 'p:app', relationshipType: 'contains', to: many };
+  const entries = [...ctx.entries, { id: 'x7', el: null, nodeType: 'file', name: 'x7' }];
+  const wide = { ...ctx, entries, relFrom: (id) => (id === 'p:app' ? [rel] : []) };
+  const { ast } = parseQuery('<-contains(name=app)', SCHEMA);
+  assert.deepEqual(
+    runQuery(ast, wide).map((e) => e.id),
+    ['x7']
+  );
+});
+
 test('is:orphan and is:root', () => {
   assert.deepEqual(ids('is:orphan'), ['p:lone']);
   assert.deepEqual(ids('is:root'), ['p:app']);
