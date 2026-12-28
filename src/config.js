@@ -749,6 +749,7 @@ export function createGraphFilters() {
 const VIEW_ICONS = {
   dashboard: LUCIDE_NAV_ICONS.dashboard,
   graph: LUCIDE_NAV_ICONS.graph,
+  query: LUCIDE_NAV_ICONS.query,
   packages: LUCIDE_NAV_ICONS.packages,
   ai: LUCIDE_NAV_ICONS.ai,
   dataset: LUCIDE_NAV_ICONS.dataset,
@@ -776,6 +777,7 @@ export function createViews() {
   return [
     { id: 'dashboard', label: 'Overview', icon: VIEW_ICONS.dashboard, count: null },
     { id: 'graph', label: 'Graph', icon: VIEW_ICONS.graph, count: null },
+    { id: 'query', label: 'Query', icon: VIEW_ICONS.query, count: null },
     { id: 'packages', label: 'Packages', icon: VIEW_ICONS.packages, count: null },
     { id: 'ai', label: 'AI Models', icon: VIEW_ICONS.ai, count: null },
     { id: 'dataset', label: 'Datasets', icon: VIEW_ICONS.dataset, count: null },
@@ -861,7 +863,7 @@ export function createNavProfiles() {
 }
 
 /** View ids always shown under Explore (never gated by isViewAvailable). */
-export const NAV_EXPLORE_VIEW_IDS = ['dashboard', 'graph'];
+export const NAV_EXPLORE_VIEW_IDS = ['dashboard', 'graph', 'query'];
 
 /** View ids pinned in the sticky Insights band. */
 export const NAV_INSIGHTS_VIEW_IDS = ['statistics', 'remediation', 'impact', 'raw'];

@@ -1,0 +1,35 @@
+<!--
+  How a search box read the query typed into it: its meaning, or what to fix.
+
+  Include this file inside an element that supplies `searchField`, the name of
+  the state field the box is bound to, and shows it only for a query:
+
+      <div x-data="{ searchField: 'packageSearch' }"
+           x-show="searchAsQuery($data[searchField])"> ...this partial... </div>
+-->
+<div
+  x-data="{ get query() { return searchAsQuery($data[searchField]) || { entries: [] }; } }"
+  class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs"
+>
+  <span
+    role="status"
+    class="min-w-0 wrap-anywhere"
+    :class="query.error && !query.error.incomplete ? 'text-amber-300' : 'text-slate-400'"
+    x-text="query.error ? query.error.message : query.description"
+  ></span>
+  <button
+    type="button"
+    x-show="query.error?.fix"
+    @click="fixSearch(searchField)"
+    class="text-blue-400 hover:text-blue-300 whitespace-nowrap"
+    x-text="`Use “${query.error?.fix}”`"
+  ></button>
+  <button
+    type="button"
+    x-show="!query.error"
+    @click="openQuery($data[searchField])"
+    class="text-blue-400 hover:text-blue-300 whitespace-nowrap"
+    title="Open this query in the Query view"
+    x-text="`${formatCount(query.entries.length)} across the SBOM`"
+  ></button>
+</div>

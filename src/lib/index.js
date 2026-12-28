@@ -30,3 +30,8 @@ export * from './remediation.js';
 export * from './safety.js';
 export * from './safety-matrix.js';
 export * from './software.js';
+export * from './query-fields.js';
+export * from './query.js';
+export * from './query-eval.js';
+export * from './query-recipes.js';
+export * from './csv.js';

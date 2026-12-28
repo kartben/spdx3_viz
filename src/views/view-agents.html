@@ -19,6 +19,13 @@
       <option value="links">Sort by links</option>
       <option value="name">Sort by name</option>
     </select>
+    <div
+      x-data="{ searchField: 'agentSearch' }"
+      x-show="searchAsQuery($data[searchField])"
+      class="w-full"
+    >
+      <include src="partials/search-status.html"></include>
+    </div>
   </div>
 
   <p class="text-xs text-slate-500 -mt-1 mb-2">

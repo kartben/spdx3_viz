@@ -11,6 +11,13 @@
       placeholder="Filter hardware…"
       class="ml-auto bg-slate-800 border border-slate-700 rounded-lg text-xs px-2.5 py-1.5 text-slate-300 placeholder-slate-500 focus:outline-hidden focus:border-lime-500 w-44 sm:w-56"
     />
+    <div
+      x-data="{ searchField: 'hardwareSearch' }"
+      x-show="searchAsQuery($data[searchField])"
+      class="w-full"
+    >
+      <include src="partials/search-status.html"></include>
+    </div>
   </div>
   <template
     x-for="hw in (mountedViews.hardware ? renderSlice('hardware', filteredHardware) : [])"

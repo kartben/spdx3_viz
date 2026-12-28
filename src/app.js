@@ -7,6 +7,7 @@ import { navigationMixin } from './app/navigation.js';
 import { detailPanelMixin } from './app/detail-panel.js';
 import { searchMixin } from './app/search.js';
 import { paletteMixin } from './app/palette.js';
+import { queryMixin } from './app/query.js';
 import { securityMixin } from './app/security.js';
 import { licensesMixin } from './app/licenses.js';
 import { compatibilityMixin } from './app/compatibility.js';
@@ -96,6 +97,7 @@ const mixins = [
   detailPanelMixin,
   searchMixin,
   paletteMixin,
+  queryMixin,
   securityMixin,
   licensesMixin,
   compatibilityMixin,

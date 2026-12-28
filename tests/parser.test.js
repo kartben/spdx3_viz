@@ -880,7 +880,8 @@ test('share hash round-trips a spot in a sample', () => {
     requirementLayout: null,
     coverageKind: 'verification',
     safetyViewMode: 'requirements',
-    supplyChainMode: null
+    supplyChainMode: null,
+    query: ''
   });
 
   // The default view stays out of the hash, and parsing restores it

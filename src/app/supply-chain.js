@@ -1525,7 +1525,7 @@ export const supplyChainMixin = {
 
   get filteredSupplyChain() {
     const events = this.supplyChainEvents;
-    const key = `${events.length}|${this.supplyChainFamilyFilter}|${this.supplyChainExceptionFilter}|${this.supplyChainSearch}`;
+    const key = `${events.length}|${this.supplyChainFamilyFilter}|${this.supplyChainExceptionFilter}|${this._searchKey(this.supplyChainSearch)}`;
     if (key === filteredSupplyChainCacheKey) return filteredSupplyChainCacheVal;
 
     let items = events;
@@ -1537,18 +1537,17 @@ export const supplyChainMixin = {
         (el) => this.supplyChainExceptionStatus(el)?.key === this.supplyChainExceptionFilter
       );
     }
-    if (this.supplyChainSearch) {
-      const q = this.supplyChainSearch.toLowerCase();
-      items = items.filter(
-        (el) =>
-          (el.name || '').toLowerCase().includes(q) ||
-          this.cleanName(el.spdxId).toLowerCase().includes(q) ||
-          (el.description || '').toLowerCase().includes(q) ||
-          (el.summary || '').toLowerCase().includes(q) ||
-          (el.supplychain_transportRoute || '').toLowerCase().includes(q) ||
-          this.supplyChainTypeLabel(el).toLowerCase().includes(q)
-      );
-    }
+    items = this._filterBySearch(
+      items,
+      this.supplyChainSearch,
+      (el, q) =>
+        (el.name || '').toLowerCase().includes(q) ||
+        this.cleanName(el.spdxId).toLowerCase().includes(q) ||
+        (el.description || '').toLowerCase().includes(q) ||
+        (el.summary || '').toLowerCase().includes(q) ||
+        (el.supplychain_transportRoute || '').toLowerCase().includes(q) ||
+        this.supplyChainTypeLabel(el).toLowerCase().includes(q)
+    );
     filteredSupplyChainCacheVal = [...items].sort((a, b) => {
       const at = a.startTime || a.endTime || '';
       const bt = b.startTime || b.endTime || '';

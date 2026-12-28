@@ -32,7 +32,7 @@
 
     <!-- Inventory controls -->
     <template x-if="!licenseCompatAvailable || licenseViewMode === 'inventory'">
-      <div class="flex-1 flex items-center gap-2.5 min-w-0">
+      <div class="flex-1 flex flex-wrap items-center gap-2.5 min-w-0">
         <span class="text-sm text-slate-400" x-text="`${filteredLicenses.length} licenses`"></span>
         <input
           x-model.debounce.150ms="licenseSearch"
@@ -49,6 +49,13 @@
           <option value="usage">Sort by usage</option>
           <option value="name">Sort by name</option>
         </select>
+        <div
+          x-data="{ searchField: 'licenseSearch' }"
+          x-show="searchAsQuery($data[searchField])"
+          class="w-full"
+        >
+          <include src="partials/search-status.html"></include>
+        </div>
       </div>
     </template>
 

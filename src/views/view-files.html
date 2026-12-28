@@ -26,6 +26,13 @@
         <option value="name">Sort by path</option>
         <option value="size">Sort by size</option>
       </select>
+      <div
+        x-data="{ searchField: 'fileSearch' }"
+        x-show="searchAsQuery($data[searchField])"
+        class="w-full"
+      >
+        <include src="partials/search-status.html"></include>
+      </div>
     </div>
     <div x-show="fileTypes.length" class="flex flex-wrap items-center gap-1.5">
       <span

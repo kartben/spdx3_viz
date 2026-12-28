@@ -84,6 +84,7 @@ export function createState() {
       build: false,
       agents: false,
       statistics: false,
+      query: false,
       remediation: false,
       raw: false,
       impact: false
@@ -107,6 +108,7 @@ export function createState() {
       configs: 0,
       build: 0,
       agents: 0,
+      query: 0,
       remediation: 0
     },
     // Start index of each view's rendered window; stays 0 for normal top-down
@@ -124,6 +126,7 @@ export function createState() {
       configs: 0,
       build: 0,
       agents: 0,
+      query: 0,
       remediation: 0
     },
     // How many rows of an in-card "show more" list are currently revealed,
@@ -138,6 +141,11 @@ export function createState() {
     paletteOpen: false, // ⌘K / Ctrl-K command palette overlay
     paletteQuery: '', // the palette's search box
     paletteActiveIndex: 0, // keyboard-highlighted palette row
+    queryDraft: '', // what the Query view's box holds, possibly mid-typing
+    queryText: '', // the last draft that parsed: what the results answer
+    querySuggestions: { from: 0, to: 0, items: [] }, // completions for the word at the caret
+    querySuggestIndex: -1, // keyboard-highlighted completion, -1 for none
+    queryRecipeCounts: {}, // ready-made query -> how many elements it matches
     packageSearch: '', // in-view filter for the Packages / AI / Datasets lists
     fileSearch: '', // in-view filter for the Files list
     hardwareSearch: '', // in-view filter for the Hardware list

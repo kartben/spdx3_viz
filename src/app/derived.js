@@ -277,6 +277,23 @@ export const derivedMixin = {
     return ids;
   },
 
+  // Narrows a list by its search box: a query (see app/query.js) keeps what it
+  // matches, plain text goes through the list's own matching. A query that does
+  // not parse narrows nothing, and the line under the box says why.
+  _filterBySearch(list, text, matchesText, idOf = (x) => x.spdxId) {
+    const query = this.searchAsQuery?.(text);
+    if (query) return query.ids ? list.filter((x) => query.ids.has(idOf(x))) : list;
+    if (!text) return list;
+    const q = text.toLowerCase();
+    return list.filter((x) => matchesText(x, q));
+  },
+
+  // A search box's part of its list's memo key. A query can read data the list
+  // does not hold (a scan's findings), so its key moves with that too.
+  _searchKey(text) {
+    return this.searchAsQuery?.(text) ? `${text}|${this.onlineSync.ranAt}` : text;
+  },
+
   // Search corpus per package: name, id, version, and every external identifier
   // (PackageURL, CPE, …) so a purl paste finds its package. Built once, lazily.
   get _packageSearchIndex() {
@@ -315,19 +332,16 @@ export const derivedMixin = {
       this._packageGroupKey,
       this.packages.length,
       this.licenses.length,
-      this.packageSearch,
+      this._searchKey(this.packageSearch),
       this.pkgSort,
       this.pkgPurposeFilter,
       this.pkgGapFilter
     ].join('|');
     if (key === pkgListCacheKey) return pkgListCacheVal;
 
-    let pkgs = base;
-    if (this.packageSearch) {
-      const q = this.packageSearch.toLowerCase();
-      const idx = this._packageSearchIndex;
-      pkgs = pkgs.filter((p) => (idx.get(p.spdxId) || '').includes(q));
-    }
+    let pkgs = this._filterBySearch(base, this.packageSearch, (p, q) =>
+      (this._packageSearchIndex.get(p.spdxId) || '').includes(q)
+    );
     if (this.pkgPurposeFilter) {
       pkgs = pkgs.filter((p) => packageHasPurpose(p, this.pkgPurposeFilter));
     }
@@ -424,14 +438,10 @@ export const derivedMixin = {
     const typeFilter = this.fileTypeFilter;
     const dirFilter = this.fileDirFilter;
     const files = this.files;
-    const key = `${files.length}|${search}|${typeFilter}|${dirFilter}|${this.fileSort}`;
+    const key = `${files.length}|${this._searchKey(search)}|${typeFilter}|${dirFilter}|${this.fileSort}`;
     if (key === filteredFilesCacheKey) return filteredFilesCacheVal;
 
-    let fs = files;
-    if (search) {
-      const q = search.toLowerCase();
-      fs = fs.filter((f) => f.name?.toLowerCase().includes(q));
-    }
+    let fs = this._filterBySearch(files, search, (f, q) => f.name?.toLowerCase().includes(q));
     if (typeFilter === NO_EXT_LABEL) {
       fs = fs.filter((f) => !this.fileExt(f.name));
     } else if (typeFilter) {
@@ -486,20 +496,18 @@ export const derivedMixin = {
   // summary) and sorted by name.
   get filteredHardware() {
     const hardware = this.hardware;
-    const key = `${hardware.length}|${this.hardwareSearch}`;
+    const key = `${hardware.length}|${this._searchKey(this.hardwareSearch)}`;
     if (key === filteredHardwareCacheKey) return filteredHardwareCacheVal;
 
-    let hw = hardware;
-    if (this.hardwareSearch) {
-      const q = this.hardwareSearch.toLowerCase();
-      hw = hw.filter(
-        (h) =>
-          (h.name || '').toLowerCase().includes(q) ||
-          this.cleanName(h.spdxId).toLowerCase().includes(q) ||
-          (h.hardware_partNumber || '').toLowerCase().includes(q) ||
-          (h.summary || '').toLowerCase().includes(q)
-      );
-    }
+    const hw = this._filterBySearch(
+      hardware,
+      this.hardwareSearch,
+      (h, q) =>
+        (h.name || '').toLowerCase().includes(q) ||
+        this.cleanName(h.spdxId).toLowerCase().includes(q) ||
+        (h.hardware_partNumber || '').toLowerCase().includes(q) ||
+        (h.summary || '').toLowerCase().includes(q)
+    );
     filteredHardwareCacheVal = [...hw].sort((a, b) =>
       (a.name || this.cleanName(a.spdxId)).localeCompare(b.name || this.cleanName(b.spdxId))
     );
@@ -692,6 +700,8 @@ export const derivedMixin = {
     ) {
       return false;
     }
+    const query = this.searchAsQuery?.(this.requirementSearch);
+    if (query) return query.ids?.has(r.spdxId) ?? true;
     if (this.requirementSearch) {
       const q = this.requirementSearch.toLowerCase();
       const hay = [
@@ -720,7 +730,7 @@ export const derivedMixin = {
     // collapsedReqs is reassigned rather than mutated (see toggleReqCollapse),
     // so its identity is a sound cache key alongside the safety filters.
     const collapsed = this.collapsedReqs;
-    const key = `${this.requirements.length}|${this.requirementSearch}|${this.requirementStatusFilter}|${this.requirementAdequacyFilter}|${this.requirementSpecFilter}`;
+    const key = `${this.requirements.length}|${this._searchKey(this.requirementSearch)}|${this.requirementStatusFilter}|${this.requirementAdequacyFilter}|${this.requirementSpecFilter}`;
     if (
       safetyTreeCacheKey &&
       safetyTreeCacheKey.key === key &&
@@ -784,7 +794,7 @@ export const derivedMixin = {
 
   get filteredRequirements() {
     const requirements = this.requirements;
-    const key = `${requirements.length}|${this.requirementKindFilter}|${this.requirementStatusFilter}|${this.requirementAdequacyFilter}|${this.requirementSpecFilter}|${this.requirementSearch}|${this.requirementSort}`;
+    const key = `${requirements.length}|${this.requirementKindFilter}|${this.requirementStatusFilter}|${this.requirementAdequacyFilter}|${this.requirementSpecFilter}|${this._searchKey(this.requirementSearch)}|${this.requirementSort}`;
     if (key === filteredReqsCacheKey) return filteredReqsCacheVal;
 
     let reqs = requirements;
@@ -807,6 +817,8 @@ export const derivedMixin = {
         if (isA(r.type, CLASS.Requirement)) return this._requirementMatchesSafetyFilters(r);
         if (this.requirementStatusFilter || this.requirementAdequacyFilter || members) return false;
         if (!this.requirementSearch) return true;
+        const query = this.searchAsQuery?.(this.requirementSearch);
+        if (query) return query.ids?.has(r.spdxId) ?? true;
         const q = this.requirementSearch.toLowerCase();
         return (
           (r.name || '').toLowerCase().includes(q) ||
@@ -833,16 +845,15 @@ export const derivedMixin = {
 
   get filteredLicenses() {
     const licenses = this.licenses;
-    const key = `${licenses.length}|${this.licenseSearch}|${this.licenseSort}`;
+    const key = `${licenses.length}|${this._searchKey(this.licenseSearch)}|${this.licenseSort}`;
     if (key === filteredLicensesCacheKey) return filteredLicensesCacheVal;
 
-    let lics = licenses;
-    if (this.licenseSearch) {
-      const q = this.licenseSearch.toLowerCase();
-      lics = lics.filter(
-        (l) => (l.label || '').toLowerCase().includes(q) || (l.id || '').toLowerCase().includes(q)
-      );
-    }
+    const lics = this._filterBySearch(
+      licenses,
+      this.licenseSearch,
+      (l, q) => (l.label || '').toLowerCase().includes(q) || (l.id || '').toLowerCase().includes(q),
+      (l) => l.id
+    );
     filteredLicensesCacheVal =
       this.licenseSort === 'name'
         ? [...lics].sort((a, b) => (a.label || '').localeCompare(b.label || ''))
@@ -862,22 +873,18 @@ export const derivedMixin = {
     const severityFilter = this.securitySeverityFilter;
     const sourceFilter = this.securitySourceFilter;
     const vulns = this.scopedVulnerabilities;
-    const key = `${vulns.length}|${this.onlineVulns.length}|${this.onlineSync.ranAt}|${search}|${sort}|${statusFilter}|${severityFilter}|${sourceFilter}|${this.securityScope}|${this.securityScopeReach}`;
+    const key = `${vulns.length}|${this.onlineVulns.length}|${this.onlineSync.ranAt}|${this._searchKey(search)}|${sort}|${statusFilter}|${severityFilter}|${sourceFilter}|${this.securityScope}|${this.securityScopeReach}`;
     if (key === filteredVulnsCacheKey) return filteredVulnsCacheVal;
 
-    let list = vulns;
-    if (search) {
-      const q = search.toLowerCase();
-      list = list.filter((v) => {
-        if (v.name.toLowerCase().includes(q)) return true;
-        return v.assessments.some(
-          (a) =>
-            this.relTargetDisplayName(a.packageId).toLowerCase().includes(q) ||
-            (a.impactStatement || '').toLowerCase().includes(q) ||
-            (a.actionStatement || '').toLowerCase().includes(q)
-        );
-      });
-    }
+    let list = this._filterBySearch(vulns, search, (v, q) => {
+      if (v.name.toLowerCase().includes(q)) return true;
+      return v.assessments.some(
+        (a) =>
+          this.relTargetDisplayName(a.packageId).toLowerCase().includes(q) ||
+          (a.impactStatement || '').toLowerCase().includes(q) ||
+          (a.actionStatement || '').toLowerCase().includes(q)
+      );
+    });
     if (statusFilter) {
       list = list.filter((v) =>
         statusFilter === 'unknown' ? v.overallStatus === 'unknown' : v.statusCounts[statusFilter]
@@ -1028,19 +1035,17 @@ export const derivedMixin = {
 
   get filteredConfigs() {
     const buildConfigs = this.buildConfigs;
-    const key = `${buildConfigs.length}|${this.configSearch}`;
+    const key = `${buildConfigs.length}|${this._searchKey(this.configSearch)}`;
     if (key === filteredConfigsCacheKey) return filteredConfigsCacheVal;
 
-    let cfgs = buildConfigs;
-    if (this.configSearch) {
-      const q = this.configSearch.toLowerCase();
-      cfgs = cfgs.filter(
-        (c) =>
-          (c.name || '').toLowerCase().includes(q) ||
-          (c.spdxId || '').toLowerCase().includes(q) ||
-          (c.description || '').toLowerCase().includes(q)
-      );
-    }
+    const cfgs = this._filterBySearch(
+      buildConfigs,
+      this.configSearch,
+      (c, q) =>
+        (c.name || '').toLowerCase().includes(q) ||
+        (c.spdxId || '').toLowerCase().includes(q) ||
+        (c.description || '').toLowerCase().includes(q)
+    );
     filteredConfigsCacheVal = [...cfgs].sort((a, b) =>
       (a.name || a.spdxId || '').localeCompare(b.name || b.spdxId || '')
     );
@@ -1054,29 +1059,25 @@ export const derivedMixin = {
     const search = this.buildSearch;
     const sort = this.buildSort;
     const builds = this.builds;
-    const key = `${builds.length}|${search}|${sort}`;
+    const key = `${builds.length}|${this._searchKey(search)}|${sort}`;
     if (key === filteredBuildsCacheKey) return filteredBuildsCacheVal;
 
-    let buildList = builds;
-    if (search) {
-      const q = search.toLowerCase();
-      buildList = buildList.filter((build) => {
-        const searchable = [
-          build.spdxId,
-          build.name,
-          build.build_buildId,
-          build.build_buildType,
-          ...this.buildParameters(build).flatMap((group) =>
-            group.entries.flatMap((entry) => [entry.key, entry.value])
-          ),
-          ...this.buildOutputs(build.spdxId).map((id) => this.relTargetDisplayName(id))
-        ]
-          .filter(Boolean)
-          .join(' ')
-          .toLowerCase();
-        return searchable.includes(q);
-      });
-    }
+    const buildList = this._filterBySearch(builds, search, (build, q) => {
+      const searchable = [
+        build.spdxId,
+        build.name,
+        build.build_buildId,
+        build.build_buildType,
+        ...this.buildParameters(build).flatMap((group) =>
+          group.entries.flatMap((entry) => [entry.key, entry.value])
+        ),
+        ...this.buildOutputs(build.spdxId).map((id) => this.relTargetDisplayName(id))
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return searchable.includes(q);
+    });
 
     const sorted = [...buildList];
     if (sort === 'inputs') {
@@ -1124,19 +1125,17 @@ export const derivedMixin = {
   // to — the most active creators/suppliers first — or by name.
   get filteredAgents() {
     const agents = this.agents;
-    const key = `${agents.length}|${this.agentSearch}|${this.agentSort}`;
+    const key = `${agents.length}|${this._searchKey(this.agentSearch)}|${this.agentSort}`;
     if (key === filteredAgentsCacheKey) return filteredAgentsCacheVal;
 
-    let list = agents;
-    if (this.agentSearch) {
-      const q = this.agentSearch.toLowerCase();
-      list = list.filter(
-        (a) =>
-          (a.name || '').toLowerCase().includes(q) ||
-          this.cleanName(a.spdxId).toLowerCase().includes(q) ||
-          (this.agentEmail(a) || '').toLowerCase().includes(q)
-      );
-    }
+    const list = this._filterBySearch(
+      agents,
+      this.agentSearch,
+      (a, q) =>
+        (a.name || '').toLowerCase().includes(q) ||
+        this.cleanName(a.spdxId).toLowerCase().includes(q) ||
+        (this.agentEmail(a) || '').toLowerCase().includes(q)
+    );
     filteredAgentsCacheVal =
       this.agentSort === 'name'
         ? [...list].sort((a, b) =>

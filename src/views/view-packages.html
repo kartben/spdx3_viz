@@ -19,7 +19,7 @@
         x-model.debounce.150ms="packageSearch"
         @input.debounce.150ms="restreamView(currentView)"
         type="text"
-        placeholder="Filter by name, version, or purl…"
+        placeholder="Name, purl, or missing:license…"
         class="bg-slate-800 border border-slate-700 rounded-lg text-xs px-2.5 py-1.5 text-slate-300 placeholder-slate-500 focus:outline-hidden focus:border-blue-500 w-full sm:w-56 sm:ml-auto md:w-72"
       />
       <select
@@ -31,6 +31,13 @@
         <option value="deps">Sort by dependencies</option>
         <option value="dependents">Sort by dependents</option>
       </select>
+      <div
+        x-data="{ searchField: 'packageSearch' }"
+        x-show="searchAsQuery($data[searchField])"
+        class="w-full"
+      >
+        <include src="partials/search-status.html"></include>
+      </div>
     </div>
 
     <!-- How completely this list describes its components: a summary bar over the
