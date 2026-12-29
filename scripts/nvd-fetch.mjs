@@ -59,21 +59,22 @@ async function fetchFromFeeds(opts, onVuln) {
   let total = 0;
   let pages = 0;
   for (const year of years) {
-    const data = await getYearFeed(year, {
+    const raw = await getYearFeed(year, {
       cacheDir,
       feedBase,
       // The current calendar year's feed may not exist yet in early January.
       required: year < new Date().getUTCFullYear()
     });
-    if (!data) continue;
-    const vulns = Array.isArray(data.vulnerabilities) ? data.vulnerabilities : [];
-    total += Number.isFinite(data.totalResults) ? data.totalResults : vulns.length;
-    pages++;
-    for (const v of vulns) {
-      if (fetched >= limit) break;
+    if (!raw) continue;
+    let listed = 0;
+    const head = readFeed(raw, (v) => {
+      listed++;
+      if (fetched >= limit) return;
       onVuln(v);
       fetched++;
-    }
+    });
+    total += Number.isFinite(head.totalResults) ? head.totalResults : listed;
+    pages++;
     process.stderr.write(
       `\rfetched ${fetched.toLocaleString()} CVEs (${pages} year feed${pages === 1 ? '' : 's'})…`
     );
@@ -89,6 +90,61 @@ async function fetchFromFeeds(opts, onVuln) {
   };
 }
 
+const QUOTE = 0x22;
+const BACKSLASH = 0x5c;
+const OPEN_BRACKET = 0x5b;
+const CLOSE_BRACKET = 0x5d;
+const OPEN_BRACE = 0x7b;
+const CLOSE_BRACE = 0x7d;
+
+/**
+ * Reads a yearly feed one CVE at a time. A busy year unpacks to more than the
+ * 512 MiB a single JavaScript string can hold, so the feed as a whole can never
+ * go through `JSON.parse`. The bytes are scanned instead, which is safe on
+ * UTF-8: none of the characters looked for occurs inside a longer sequence.
+ *
+ * @param {Buffer} buf - the unpacked feed
+ * @param {(wrapper: Object) => void} onVuln - gets each entry of `vulnerabilities`
+ * @returns {Object} the feed's other fields, with `vulnerabilities` left empty
+ */
+export function readFeed(buf, onVuln) {
+  let head = '';
+  let headFrom = 0; // where the part of the feed outside the list resumes
+  let depth = 0;
+  let inList = false;
+  let itemFrom = 0;
+  for (let i = 0; i < buf.length; i++) {
+    const c = buf[i];
+    if (c === QUOTE) {
+      for (i++; i < buf.length && buf[i] !== QUOTE; i++) if (buf[i] === BACKSLASH) i++;
+    } else if (c === OPEN_BRACE || c === OPEN_BRACKET) {
+      if (depth === 1 && c === OPEN_BRACKET && opensVulnerabilities(buf, i)) {
+        inList = true;
+        head += buf.toString('utf8', headFrom, i + 1);
+      } else if (depth === 2 && inList) {
+        itemFrom = i;
+      }
+      depth++;
+    } else if (c === CLOSE_BRACE || c === CLOSE_BRACKET) {
+      depth--;
+      if (depth === 2 && inList) {
+        onVuln(JSON.parse(buf.toString('utf8', itemFrom, i + 1)));
+      } else if (depth === 1 && inList) {
+        inList = false;
+        headFrom = i;
+      }
+    }
+  }
+  if (depth !== 0) throw new SyntaxError('NVD feed ends early');
+  return JSON.parse(head + buf.toString('utf8', headFrom));
+}
+
+/** Whether the bracket at `at` starts the value of the `vulnerabilities` key. */
+function opensVulnerabilities(buf, at) {
+  return /"vulnerabilities"\s*:\s*$/.test(buf.toString('latin1', Math.max(0, at - 64), at));
+}
+
+/** Downloads one year's feed, or takes it from the cache, and unpacks it. */
 async function getYearFeed(year, { cacheDir, feedBase, required }) {
   const name = `nvdcve-2.0-${year}`;
   const gzUrl = `${feedBase}/${name}.json.gz`;
@@ -98,7 +154,7 @@ async function getYearFeed(year, { cacheDir, feedBase, required }) {
   const expectedSha = await readFeedSha(metaUrl);
   if (cacheGz && expectedSha && existsSync(cacheGz)) {
     const raw = decodeFeed(readFileSync(cacheGz));
-    if (sha256hex(raw) === expectedSha) return JSON.parse(raw.toString('utf8'));
+    if (sha256hex(raw) === expectedSha) return raw;
   }
 
   let gz = await fetchBuffer(gzUrl, { acceptMissing: !required });
@@ -111,7 +167,7 @@ async function getYearFeed(year, { cacheDir, feedBase, required }) {
     if (sha256hex(raw) !== expectedSha) throw new Error(`${name} sha256 mismatch`);
   }
   if (cacheGz) writeFileSync(cacheGz, gz);
-  return JSON.parse(raw.toString('utf8'));
+  return raw;
 }
 
 async function readFeedSha(metaUrl) {
