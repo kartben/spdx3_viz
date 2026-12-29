@@ -357,8 +357,9 @@ export const queryMixin = {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   },
 
-  // Ready-made queries that make sense for this document, grouped.
-  get queryRecipeGroups() {
+  // Ready-made queries that make sense for this document, kept in the order of
+  // their groups.
+  _queryRecipes() {
     void this.elementMap;
     void this.onlineSync.ranAt;
     const present = new Set(
@@ -377,7 +378,21 @@ export const queryMixin = {
     }
     const groups = new Map();
     for (const r of recipes) push(groups, r.group, r);
+    return [...groups.values()].flat();
+  },
+
+  // Those that find something, by group. One still being counted is left out, so
+  // the list only ever grows at its end.
+  get queryRecipeGroups() {
+    const groups = new Map();
+    for (const r of this._queryRecipes()) {
+      if (this.queryRecipeCounts[r.query]) push(groups, r.group, r);
+    }
     return [...groups].map(([name, items]) => ({ name, items }));
+  },
+
+  get noQueryRecipeMatches() {
+    return this._queryRecipes().every((r) => this.queryRecipeCounts[r.query] === 0);
   },
 
   _mostUsedPackage() {
@@ -398,7 +413,7 @@ export const queryMixin = {
   // SBOM never waits for all of them.
   countQueryRecipes() {
     const run = ++recipeRun;
-    const queue = this.queryRecipeGroups.flatMap((g) => g.items.map((r) => r.query));
+    const queue = this._queryRecipes().map((r) => r.query);
     const next = () => {
       if (run !== recipeRun || !queue.length) return;
       const query = queue.shift();

@@ -204,6 +204,9 @@
   <!-- Starting points -->
   <div x-show="!queryText" class="grid gap-6 lg:grid-cols-[3fr_2fr]">
     <div class="space-y-5">
+      <p x-show="mountedViews.query && noQueryRecipeMatches" class="text-sm text-slate-400">
+        None of the ready-made queries finds anything in this SBOM.
+      </p>
       <template x-for="g in (mountedViews.query ? queryRecipeGroups : [])" :key="g.name">
         <section>
           <h3 class="text-xs font-semibold text-slate-400 mb-1.5" x-text="g.name"></h3>
@@ -223,9 +226,8 @@
                     ></span>
                   </span>
                   <span
-                    class="text-sm tabular-nums pt-px"
-                    :class="queryRecipeCounts[r.query] ? 'text-slate-200' : 'text-slate-500'"
-                    x-text="r.query in queryRecipeCounts ? formatCount(queryRecipeCounts[r.query]) : '…'"
+                    class="text-sm text-slate-200 tabular-nums pt-px"
+                    x-text="formatCount(queryRecipeCounts[r.query])"
                   ></span>
                 </button>
               </li>

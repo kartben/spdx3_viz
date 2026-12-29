@@ -144,6 +144,50 @@ test('text from another search box opens as the same search', () => {
   assert.deepEqual(open('name:zoe'), ['name:zoe', ['Zoe']]);
 });
 
+test('ready-made queries that find nothing are left out', async () => {
+  const pkg = (spdxId, name, version) => ({
+    spdxId,
+    type: 'software_Package',
+    name,
+    software_packageVersion: version
+  });
+  const count = async (packages) => {
+    const app = makeApp({
+      elementMap: new Map(packages.map((p) => [p.spdxId, p])),
+      searchCorpus: packages.map((p) => ({
+        id: p.spdxId,
+        nodeType: 'package',
+        name: p.name,
+        typeLabel: 'Package',
+        sub: '',
+        _n: p.name
+      }))
+    });
+    app.packageSuppliers = () => [{ displayName: 'Acme' }];
+    assert.deepEqual(app.queryRecipeGroups, []);
+    app.countQueryRecipes();
+    const total = app._queryRecipes().length;
+    while (Object.keys(app.queryRecipeCounts).length < total) {
+      await new Promise((done) => setTimeout(done));
+    }
+    return app;
+  };
+
+  const some = await count([pkg('p:1', 'one', '1.0'), pkg('p:2', 'two')]);
+  const titles = some.queryRecipeGroups.flatMap((g) => g.items.map((r) => r.title));
+  assert.ok(titles.includes('Packages with no version'));
+  assert.ok(!titles.includes('Packages with no supplier'));
+  assert.ok(some.queryRecipeGroups.every((g) => g.items.length));
+  assert.equal(some.noQueryRecipeMatches, false);
+
+  const none = makeApp();
+  none._queryRecipes = () => [{ group: 'Gaps', title: '', query: 'name:nothing' }];
+  assert.equal(none.noQueryRecipeMatches, false, 'not before it has been counted');
+  none.queryRecipeCounts = { 'name:nothing': 0 };
+  assert.equal(none.noQueryRecipeMatches, true);
+  assert.deepEqual(none.queryRecipeGroups, []);
+});
+
 test('every ready-made query and syntax example parses', () => {
   const examples = QUERY_SYNTAX.map((s) => s.code).filter((code) => !code.includes(', '));
   for (const text of [...QUERY_RECIPES.map((r) => r.query), ...examples]) {
