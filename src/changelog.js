@@ -6,8 +6,8 @@
  */
 export const CHANGELOG = [
   {
-    version: 'Unreleased',
-    date: null,
+    version: '0.7.0',
+    date: '2026-12-29',
     items: [
       {
         tag: 'Added',

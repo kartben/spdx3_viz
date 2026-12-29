@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. Also viewable in-app
 via the "What's new" link.
 
-## Unreleased
+## [0.7.0] - 2026-12-29
 
 - **Added:** Query language for lists, graph, palette, and a Query view.
 - **Added:** Functional Safety coverage matrices, exportable to Excel.
