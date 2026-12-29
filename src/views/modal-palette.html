@@ -41,7 +41,7 @@
         aria-autocomplete="list"
         aria-label="Search elements and commands"
         :aria-expanded="paletteOpen"
-        placeholder="Search elements or jump to a view…"
+        placeholder="Search, jump to a view, or try missing:license"
         class="flex-1 bg-transparent py-4 text-base text-slate-100 placeholder-slate-500 focus:outline-hidden"
       />
       <kbd
@@ -102,7 +102,7 @@
                 x-html="searchHighlight(item.name, paletteQuery)"
               ></span>
               <span
-                x-show="item.kind === 'element' && item.sub"
+                x-show="item.sub"
                 class="block text-xs text-slate-500 truncate"
                 x-text="item.sub"
               ></span>

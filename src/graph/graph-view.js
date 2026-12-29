@@ -1883,7 +1883,10 @@ export function renderGraph(app, retry = 0) {
   const recomputeSearch = () => {
     const raw = (app.graphSearchQuery || '').trim().toLowerCase();
     const tokens = raw.split(/\s+/).filter(Boolean);
-    searchActive = tokens.length > 0;
+    // A query (see app/query.js) is answered over the whole document, not just
+    // what is drawn; one that does not parse yet leaves the graph as it is.
+    const query = app.searchAsQuery(app.graphSearchQuery);
+    searchActive = query ? !!query.ids : tokens.length > 0;
     searchFocusMode = app.graphSearchMode === 'focus';
     matchSet = new Set();
     neighborSet = new Set();
@@ -1897,8 +1900,10 @@ export function renderGraph(app, retry = 0) {
       // Match on the underlying elements, then fold each hit up to its render node so a collapsed
       // cluster lights up when any member matches.
       uNodes.forEach((u) => {
-        const hay = fullText ? fullTextOf(u) : searchTextOf(u).name;
-        if (matches(hay)) {
+        const hit = query
+          ? query.ids.has(u.id)
+          : matches(fullText ? fullTextOf(u) : searchTextOf(u).name);
+        if (hit) {
           const rid = renderKeyOf.get(u.id);
           if (rid) matchSet.add(rid);
         }

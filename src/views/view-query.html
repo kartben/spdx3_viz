@@ -1,0 +1,258 @@
+<div
+  x-show="currentView === 'query'"
+  x-effect="if (currentView === 'query' && !queryDraft) countQueryRecipes()"
+  class="fade-in space-y-4 max-w-4xl"
+>
+  <div class="list-sticky space-y-2">
+    <div class="relative" @click.outside="closeQuerySuggestions(); commitQuery()">
+      <svg
+        class="w-4 h-4 absolute left-3 top-3.5 text-slate-500 pointer-events-none"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+        />
+      </svg>
+      <input
+        x-ref="queryInput"
+        x-model="queryDraft"
+        @input="updateQuerySuggestions()"
+        @input.debounce.200ms="commitQuery(true)"
+        @click="queryDraft && updateQuerySuggestions()"
+        @keydown="queryKeydown($event)"
+        type="text"
+        role="combobox"
+        aria-label="Query"
+        aria-autocomplete="list"
+        aria-controls="querySuggestions"
+        aria-describedby="queryStatus"
+        :aria-expanded="querySuggestions.items.length > 0"
+        :aria-activedescendant="querySuggestIndex >= 0 ? `querySuggestion${querySuggestIndex}` : null"
+        :aria-invalid="!!evaluateQuery(queryDraft).error && !evaluateQuery(queryDraft).error.incomplete"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder="type:package missing:license"
+        class="w-full bg-slate-800 border border-slate-700 rounded-lg font-mono text-base sm:text-sm pl-9 pr-9 py-2.5 text-slate-100 placeholder-slate-500 focus:outline-hidden focus:border-blue-500 transition-colors"
+      />
+      <button
+        type="button"
+        x-show="queryDraft"
+        @click="setQuery(''); $refs.queryInput.focus()"
+        aria-label="Clear the query"
+        class="absolute right-1 top-1 w-9 h-9 text-slate-500 hover:text-slate-200 text-lg leading-none"
+      >
+        &times;
+      </button>
+      <ul
+        id="querySuggestions"
+        role="listbox"
+        aria-label="Completions"
+        x-show="querySuggestions.items.length"
+        x-cloak
+        class="search-dropdown absolute left-0 mt-1.5 w-full sm:w-lg max-h-80 overflow-y-auto bg-slate-800 border border-slate-700 rounded-lg shadow-2xl z-30 p-1"
+      >
+        <template x-for="(item, i) in querySuggestions.items" :key="item.insert">
+          <li
+            :id="`querySuggestion${i}`"
+            role="option"
+            :aria-selected="i === querySuggestIndex"
+            @mousedown.prevent
+            @click="acceptQuerySuggestion(item)"
+            @mousemove="querySuggestIndex = i"
+            :class="i === querySuggestIndex && 'bg-slate-700/70'"
+            class="flex items-baseline gap-3 px-2.5 py-2 sm:py-1.5 rounded-md cursor-pointer"
+          >
+            <span class="font-mono text-sm text-slate-200 truncate" x-text="item.label"></span>
+            <span
+              class="hidden sm:block flex-1 min-w-0 text-xs text-slate-500 truncate"
+              x-text="item.hint"
+            ></span>
+            <span
+              x-show="item.count != null"
+              class="ml-auto text-xs text-slate-500 tabular-nums"
+              x-text="item.count == null ? '' : formatCount(item.count)"
+            ></span>
+          </li>
+        </template>
+      </ul>
+    </div>
+
+    <!-- What the query was read as, or what to fix. Always takes a line, so the
+         results do not jump while a query passes in and out of being valid. -->
+    <div
+      x-show="queryDraft"
+      class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs min-h-4"
+      x-data="{ get error() { return evaluateQuery(queryDraft).error; } }"
+    >
+      <span
+        id="queryStatus"
+        role="status"
+        class="min-w-0 wrap-anywhere"
+        :class="!error || error.incomplete ? 'text-slate-400' : 'text-amber-300'"
+        x-text="error ? error.message : evaluateQuery(queryDraft).description"
+      ></span>
+      <button
+        type="button"
+        x-show="error?.fix"
+        @click="fixSearch('queryDraft')"
+        class="text-blue-400 hover:text-blue-300 whitespace-nowrap"
+        x-text="`Use “${error?.fix}”`"
+      ></button>
+    </div>
+
+    <!-- Result count, facets, actions -->
+    <div x-show="queryText" class="flex flex-wrap items-center gap-2">
+      <span
+        class="text-sm text-slate-300 mr-1 tabular-nums"
+        x-text="`${formatCount(queryResults.length)} ${queryResults.length === 1 ? 'result' : 'results'}`"
+      ></span>
+      <template x-if="queryFacets.length > 1">
+        <div class="flex flex-wrap gap-1.5">
+          <template x-for="f in queryFacets" :key="f.value">
+            <button
+              type="button"
+              @click="narrowQueryTo(f.value)"
+              :title="`Keep only ${f.label}`"
+              class="badge gap-1.5 border border-slate-700 bg-slate-800 text-slate-300 hover:border-slate-500 transition-colors"
+            >
+              <span class="w-2 h-2 rounded-full" :style="`background:${f.color}`"></span>
+              <span x-text="`${formatCount(f.count)} ${f.label}`"></span>
+            </button>
+          </template>
+        </div>
+      </template>
+      <div x-show="queryResults.length" class="ml-auto flex gap-2">
+        <button
+          type="button"
+          x-show="queryFacets.some((f) => f.value !== 'license')"
+          @click="showQueryInGraph()"
+          class="px-2.5 py-1.5 rounded-lg text-xs bg-slate-800 border border-slate-700 text-slate-300 hover:border-slate-500 transition-colors"
+        >
+          Show in graph
+        </button>
+        <button
+          type="button"
+          @click="exportQueryCsv()"
+          class="px-2.5 py-1.5 rounded-lg text-xs bg-slate-800 border border-slate-700 text-slate-300 hover:border-slate-500 transition-colors"
+        >
+          Export CSV
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results, dimmed while they still answer the query before this one. The
+       delay keeps them steady during ordinary typing. -->
+  <div
+    x-show="queryText"
+    class="rounded-xl border border-slate-700/70 divide-y divide-slate-700/50 overflow-hidden transition-opacity"
+    :class="queryDraft.trim() !== queryText && 'opacity-50 delay-300'"
+  >
+    <p
+      x-show="!queryResults.length"
+      class="px-4 py-8 text-center text-sm text-slate-400"
+      x-text="evaluateQuery(queryText).error ? 'This query could not be run.' : 'Nothing in this SBOM matches.'"
+    ></p>
+    <template
+      x-for="e in (mountedViews.query ? renderSlice('query', queryResults) : [])"
+      :key="e.id"
+    >
+      <button
+        type="button"
+        data-nav-kind="query"
+        :data-nav-id="e.id"
+        @click="openQueryEntry(e)"
+        class="w-full flex items-center gap-3 px-3 py-2 text-left bg-slate-800/40 hover:bg-slate-700/40 focus-visible:bg-slate-700/40 transition-colors"
+      >
+        <span
+          class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+          :style="`background:${nodeTypeColor(e.nodeType)}26;color:${nodeTypeColor(e.nodeType)}`"
+          x-html="nodeTypeIconSvg(e.nodeType, 'w-3.5 h-3.5')"
+        ></span>
+        <span class="min-w-0 flex-1">
+          <span
+            class="block text-sm text-slate-200 truncate"
+            x-text="e.name"
+            :title="e.name"
+          ></span>
+          <span class="flex flex-wrap gap-x-3 text-xs text-slate-500">
+            <span x-show="e.sub" class="truncate" x-text="e.sub"></span>
+            <template x-for="x in queryEntryEvidence(e)" :key="x.key">
+              <span class="truncate max-w-full">
+                <span x-text="x.key"></span>
+                <span class="text-slate-300" x-text="x.text"></span>
+              </span>
+            </template>
+          </span>
+        </span>
+        <span
+          class="hidden sm:inline text-[10px] font-medium px-1.5 py-0.5 rounded-full shrink-0"
+          :style="`background:${nodeTypeColor(e.nodeType)}1f;color:${nodeTypeColor(e.nodeType)}`"
+          x-text="e.typeLabel"
+        ></span>
+      </button>
+    </template>
+  </div>
+
+  <!-- Starting points. The syntax has the page to itself when no ready-made
+       query finds anything. -->
+  <div
+    x-show="!queryText"
+    class="grid gap-6"
+    x-data="{ get bare() { return mountedViews.query && noQueryRecipeMatches; } }"
+    :class="bare || 'lg:grid-cols-[3fr_2fr]'"
+  >
+    <div x-show="!bare" class="space-y-5">
+      <template x-for="g in (mountedViews.query ? queryRecipeGroups : [])" :key="g.name">
+        <section>
+          <h3 class="text-xs font-semibold text-slate-400 mb-1.5" x-text="g.name"></h3>
+          <ul class="space-y-1">
+            <template x-for="r in g.items" :key="r.query">
+              <li>
+                <button
+                  type="button"
+                  @click="setQuery(r.query)"
+                  class="w-full flex items-start gap-3 px-3 py-2 rounded-lg text-left bg-slate-800/60 border border-slate-700/60 hover:border-slate-500 transition-colors"
+                >
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-sm text-slate-200" x-text="r.title"></span>
+                    <span
+                      class="block font-mono text-xs text-slate-500 wrap-anywhere"
+                      x-text="r.query"
+                    ></span>
+                  </span>
+                  <span
+                    class="text-sm text-slate-200 tabular-nums pt-px"
+                    x-text="formatCount(queryRecipeCounts[r.query])"
+                  ></span>
+                </button>
+              </li>
+            </template>
+          </ul>
+        </section>
+      </template>
+    </div>
+    <section>
+      <h3 class="text-xs font-semibold text-slate-400 mb-1.5">Syntax</h3>
+      <dl class="space-y-2.5">
+        <template x-for="s in querySyntax" :key="s.code">
+          <div>
+            <dt class="font-mono text-xs text-slate-200" x-text="s.code"></dt>
+            <dd class="text-xs text-slate-400" x-text="s.says"></dd>
+          </div>
+        </template>
+      </dl>
+      <p class="mt-4 text-xs text-slate-500">
+        The same syntax works in the search box of every list, in the graph, and in the command
+        palette.
+      </p>
+    </section>
+  </div>
+</div>

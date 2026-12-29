@@ -18,6 +18,8 @@ const ACTION_ICONS = {
   sparkle:
     '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M17 15v4m-2-2h4M11 4l1.9 5.1L18 11l-5.1 1.9L11 18l-1.9-5.1L4 11l5.1-1.9L11 4z"/></svg>',
   zoom: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M11 8v6M8 11h6M18 11a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>',
+  query:
+    '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 6H3m7 6H3m7 6H3m17-3a3 3 0 11-6 0 3 3 0 016 0zm1 4l-1.9-1.9"/></svg>',
   plus: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>'
 };
 
@@ -58,7 +60,7 @@ export const paletteMixin = {
       case 'supplychain':
         return this.supplyChain.length > 0;
       default:
-        return true; // dashboard, graph, statistics, raw are always available
+        return true; // dashboard, graph, query, statistics, raw are always available
     }
   },
 
@@ -136,6 +138,8 @@ export const paletteMixin = {
     const q = (this.paletteQuery || '').trim().toLowerCase();
     const commands = this.paletteCommands;
     if (!q) return commands;
+    const query = this.searchAsQuery(this.paletteQuery);
+    if (query) return this._paletteQueryItems(query);
 
     const scoredCmds = [];
     for (const c of commands) {
@@ -144,7 +148,55 @@ export const paletteMixin = {
     }
     scoredCmds.sort((a, b) => b.s - a.s || a.c.name.length - b.c.name.length);
 
-    return [...scoredCmds.map((x) => x.c), ...this._paletteElementMatches(q)];
+    const rows = [...scoredCmds.map((x) => x.c), ...this._paletteElementMatches(q)];
+    // The rows stop at a handful; the Query view lists them all.
+    if (elementMatchesVal.length === PALETTE_ELEMENT_LIMIT) {
+      const text = this.paletteQuery;
+      rows.push({
+        kind: 'command',
+        id: 'query:all',
+        group: 'Query',
+        name: 'See every match in Query',
+        icon: ACTION_ICONS.query,
+        run: () => this.openQuery(text)
+      });
+    }
+    return rows;
+  },
+
+  // Rows for a query (see app/query.js) rather than text to look up: where to
+  // take it, then its first few results.
+  _paletteQueryItems({ error, entries, description }) {
+    const text = this.paletteQuery;
+    const command = (id, name, sub, run) => ({
+      kind: 'command',
+      id: 'query:' + id,
+      group: 'Query',
+      name,
+      sub,
+      icon: ACTION_ICONS.query,
+      run
+    });
+    if (error) {
+      const hint = error.fix ? `${error.message}. Did you mean ${error.fix}?` : error.message;
+      return [command('open', 'Continue in Query', hint, () => this.openQuery(text))];
+    }
+    const count = this.formatCount(entries.length);
+    const rows = [
+      command(
+        'open',
+        entries.length === 1 ? 'Open 1 result in Query' : `Open ${count} results in Query`,
+        description,
+        () => this.openQuery(text)
+      )
+    ];
+    if (entries.some((e) => e.nodeType !== 'license') && this.currentView !== 'graph') {
+      rows.push(command('graph', 'Show in graph', '', () => this.showQueryInGraph(text.trim())));
+    }
+    for (const e of entries.slice(0, PALETTE_ELEMENT_LIMIT)) {
+      rows.push({ kind: 'element', ...e, group: 'Results' });
+    }
+    return rows;
   },
 
   // Top element rows for a query. The template reads paletteItems once per row

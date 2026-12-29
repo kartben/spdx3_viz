@@ -49,6 +49,9 @@
         />
       </div>
     </div>
+    <div x-data="{ searchField: 'requirementSearch' }" x-show="searchAsQuery($data[searchField])">
+      <include src="partials/search-status.html"></include>
+    </div>
 
     <!-- Two rollups, one line each. The meter runs healthy-first so its leading
          edge lands on the headline percentage; the chips stay gaps-first

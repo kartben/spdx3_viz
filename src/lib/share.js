@@ -69,7 +69,8 @@ const COVERAGE_CODE_TO_KIND = {
  *          compatEdges?: string|null, securityScope?: string|null,
  *          securityScopeReach?: string|null, requirementKind?: string|null,
  *          requirementLayout?: string|null, safetyViewMode?: string|null,
- *          coverageKind?: string|null, supplyChainMode?: string|null}} spot
+ *          coverageKind?: string|null, supplyChainMode?: string|null,
+ *          query?: string|null}} spot
  * @returns {string}
  */
 export function buildShareHash(spot) {
@@ -84,6 +85,8 @@ export function buildShareHash(spot) {
   if (spot.expanded) params.set('e', spot.expanded);
   if (spot.detail) params.set('d', spot.detail);
   if (spot.graphSelected) params.set('g', spot.graphSelected);
+  // What the Query view was asked, or what the graph is searching for.
+  if ((view === 'query' || view === 'graph') && spot.query) params.set('q', spot.query);
   // The license compatibility check: what it was pointed at, so a link lands
   // the recipient on the same verdict rather than the default guess.
   if (spot.licenseMode === 'compatibility') {
@@ -142,7 +145,7 @@ export function buildShareHash(spot) {
  *            securityScope: string|null, securityScopeReach: string,
  *            requirementKind: string, requirementLayout: string|null,
  *            safetyViewMode: string, coverageKind: string,
- *            supplyChainMode: string|null}|null}
+ *            supplyChainMode: string|null, query: string}|null}
  */
 export function parseShareHash(hash) {
   const raw = String(hash || '').replace(/^#/, '');
@@ -179,6 +182,7 @@ export function parseShareHash(hash) {
     coverageKind: COVERAGE_CODE_TO_KIND[params.get('cm') || ''] || 'verification',
     // null when omitted so an expanded card can still infer its angle; an
     // explicit svm always wins.
-    supplyChainMode: svm ? SC_CODE_TO_MODE[svm] || 'timeline' : null
+    supplyChainMode: svm ? SC_CODE_TO_MODE[svm] || 'timeline' : null,
+    query: params.get('q') || ''
   };
 }

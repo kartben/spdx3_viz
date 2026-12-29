@@ -332,6 +332,13 @@
         <option value="packages">Sort by affected packages</option>
         <option value="cve">Sort by CVE id</option>
       </select>
+      <div
+        x-data="{ searchField: 'securitySearch' }"
+        x-show="searchAsQuery($data[searchField])"
+        class="w-full"
+      >
+        <include src="partials/search-status.html"></include>
+      </div>
     </div>
 
     <!-- What the scope is doing.

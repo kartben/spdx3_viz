@@ -33,6 +33,7 @@ let searchCorpusVal = [];
 export const searchMixin = {
   _resetSearchMemos() {
     searchCorpusKey = null;
+    this._resetQueryMemos?.(); // queries run over the same corpus
   },
 
   // Flat, pre-lowercased index of everything the palette can jump to. Each entry
@@ -77,9 +78,8 @@ export const searchMixin = {
     for (const p of this.packages) {
       const nodeType = this.getNodeType(p); // package | ai | dataset
       const name = p.name || this.cleanName(p.spdxId);
-      const sub = this.isMeaningful(p.software_packageVersion)
-        ? `v${p.software_packageVersion}`
-        : '';
+      const version = p.software_packageVersion;
+      const sub = this.isMeaningful(version) ? String(version).replace(/^(?=\d)/, 'v') : '';
       add(p.spdxId, nodeType, name, sub, p.spdxId);
     }
     for (const f of this.files) {

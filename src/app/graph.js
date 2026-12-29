@@ -141,6 +141,7 @@ export const graphMixin = {
   // Search only updates the overlay (match/dim/focus) and redraws — no
   // re-layout. Falls back to a full render if the graph isn't built yet.
   graphSearch() {
+    this._syncNavEntry(); // the search is part of a graph link
     if (this.graphRecomputeSearch) this.graphRecomputeSearch();
     else this.renderGraph();
   },

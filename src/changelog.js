@@ -11,6 +11,10 @@ export const CHANGELOG = [
     items: [
       {
         tag: 'Added',
+        text: 'Query language for lists, graph, palette, and a Query view.'
+      },
+      {
+        tag: 'Added',
         text: 'Functional Safety coverage matrices, exportable to Excel.'
       },
       {

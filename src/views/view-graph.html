@@ -23,7 +23,7 @@
           type="text"
           x-model="graphSearchQuery"
           @input.debounce.150ms="graphSearch()"
-          placeholder="Search nodes…"
+          placeholder="Search nodes, or uses:zlib…"
           class="w-40 sm:w-52 pl-8 pr-7 py-1 bg-slate-800 border border-slate-700 rounded-md text-xs text-slate-200 placeholder-slate-500 focus:outline-hidden focus:border-blue-500 transition-colors"
         />
         <button
@@ -58,7 +58,7 @@
         <option value="focus">Focus matches</option>
       </select>
       <span
-        x-show="graphSearchQuery"
+        x-show="graphSearchQuery && !searchAsQuery(graphSearchQuery)?.error"
         class="text-xs whitespace-nowrap"
         :class="graphMatchCount ? 'text-amber-400' : 'text-slate-500'"
         x-text="`${formatCount(graphMatchCount)} ${graphMatchCount === 1 ? 'match' : 'matches'}`"
@@ -394,6 +394,16 @@
   <!-- Graph canvas -->
   <div class="flex-1 relative graph-container" id="graphContainer">
     <div id="graphTooltip" class="tooltip hidden"></div>
+    <!-- Laid over the canvas rather than in the bar above: a bar that grows a line
+         would resize the canvas on every keystroke. -->
+    <div
+      x-data="{ searchField: 'graphSearchQuery' }"
+      x-show="searchAsQuery($data[searchField])"
+      x-cloak
+      class="absolute left-3 top-3 z-10 max-w-[calc(100%-1.5rem)] sm:max-w-xl px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-700/70"
+    >
+      <include src="partials/search-status.html"></include>
+    </div>
   </div>
   <!-- Graph legend (click an entry to toggle that type on/off) -->
   <div

@@ -141,6 +141,13 @@
         placeholder="Filter timeline…"
         class="ml-auto bg-slate-800 border border-slate-700 rounded-lg text-xs px-2.5 py-1.5 text-slate-300 placeholder-slate-500 focus:outline-hidden focus:border-cyan-500 w-40 sm:w-56"
       />
+      <div
+        x-data="{ searchField: 'supplyChainSearch' }"
+        x-show="searchAsQuery($data[searchField])"
+        class="w-full"
+      >
+        <include src="partials/search-status.html"></include>
+      </div>
     </div>
 
     <section class="space-y-3">

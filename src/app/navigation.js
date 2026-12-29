@@ -75,6 +75,7 @@ const viewListProps = {
   configs: 'filteredConfigs',
   build: 'filteredBuilds',
   agents: 'filteredAgents',
+  query: 'queryResults',
   remediation: 'filteredRemediations'
 };
 // Nav-target kind -> how to locate its card in the corresponding list, so a
@@ -185,7 +186,10 @@ export const navigationMixin = {
       ...this._compatNavState(),
       ...this._securityNavState(),
       ...this._safetyNavState(),
-      ...this._supplyChainNavState()
+      ...this._supplyChainNavState(),
+      // Optional: the nav tests drive this with a partial app that carries no
+      // query mixin.
+      ...this._queryNavState?.()
     };
   },
 
@@ -264,6 +268,17 @@ export const navigationMixin = {
     });
   },
 
+  // Updates the entry we are on instead of adding one, for a spot that changes
+  // continuously: Back should leave a query, not undo it a letter at a time.
+  _syncNavEntry() {
+    if (!this.dataLoaded) return;
+    const state = this._navSnapshot();
+    const key = JSON.stringify(state);
+    if (key === this._lastNavKey) return;
+    this._lastNavKey = key;
+    this._writeHistory(state, 'replace');
+  },
+
   // Records the fragment we just wrote so a hashchange from our own
   // push/replace (or a paired popstate) is not treated as a pasted share link.
   _writeHistory(state, method) {
@@ -296,7 +311,8 @@ export const navigationMixin = {
       requirementLayout: state.requirementLayout,
       safetyViewMode: state.safetyViewMode,
       coverageKind: state.coverageKind,
-      supplyChainMode: state.supplyChainViewMode
+      supplyChainMode: state.supplyChainViewMode,
+      query: state.query
     });
     return hash ? `${base}#${hash}` : base;
   },
@@ -336,6 +352,7 @@ export const navigationMixin = {
       coverageKind: link.coverageKind,
       supplyChainViewMode: link.supplyChainMode
     };
+    if (link.query) state.query = link.query;
     const field = expandedFieldByView[view];
     if (field && link.expanded) state[field] = link.expanded;
     this._applyNavState(state);
@@ -380,6 +397,7 @@ export const navigationMixin = {
     this.ensureNavProfileExpanded(state.view);
     this._applySafetyNavState(state);
     this._applySupplyChainNavState(state);
+    this._applyQueryNavState?.(state);
     this.currentView = state.view;
     this._ensureViewRendered(state.view);
     this.sidebarOpen = false;
@@ -549,6 +567,8 @@ export const navigationMixin = {
     this.expandedLicense = null;
     this.expandedVuln = null;
     this.expandedAgent = null;
+    this.queryDraft = '';
+    this.queryText = '';
     this.rawActiveFile = 0;
     this.sampleError = '';
     this.sidebarOpen = false;

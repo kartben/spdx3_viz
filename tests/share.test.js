@@ -218,3 +218,16 @@ test('older v=coverage links land on the Functional Safety coverage panel', () =
   assert.equal(legacy.safetyViewMode, 'coverage');
   assert.equal(legacy.coverageKind, 'implementation');
 });
+
+test('a query travels with the views that answer it, and no others', () => {
+  const query = 'type:package severity>=high ->dependsOn+(name:"a b") c&d=#1 100%';
+  for (const view of ['query', 'graph']) {
+    const hash = buildShareHash({ sample: 'zephyr', view, query });
+    assert.equal(parseShareHash(`#${hash}`).query, query);
+  }
+  assert.equal(
+    buildShareHash({ sample: 'zephyr', view: 'packages', query }),
+    's=zephyr&v=packages'
+  );
+  assert.equal(parseShareHash('#s=zephyr&v=query').query, '');
+});

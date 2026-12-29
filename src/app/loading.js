@@ -61,7 +61,7 @@ export const INLINE_TEXT_MAX = 50 * 1000 * 1000;
 // set can swamp the graph; when there are fewer than this many VEX edges we
 // enable the vuln node type and all four VEX edge types at load time.
 const VEX_AUTO_SHOW_MAX = 200;
-const VEX_FILTER_KEYS = new Set([
+export const VEX_FILTER_KEYS = new Set([
   'vulnerability',
   'fixedIn',
   'doesNotAffect',

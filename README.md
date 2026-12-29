@@ -8,6 +8,9 @@ builds, agents, etc. as an interactive graph.
 
 - Load SPDX 3 files from your computer, or start with one of the bundled samples.
 - Combine several SBOM files into one model, with cross-document references resolved automatically.
+- Query the SBOM: `type:package missing:license`, `uses:mbedtls`, or `severity>=high`. The same
+  syntax works in the Query view, every list, the graph, and the command palette, and can be shared
+  as a link or exported to CSV.
 - Search across the SBOM, browse dedicated views for each kind of element, inspect the raw JSON-LD,
   or explore relationships as an interactive graph.
 - Follow dependencies, provenance, and blast radius in the Impact view. Use graph filters and
