@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import test, { mock } from 'node:test';
 import { gzipSync, gunzipSync } from 'node:zlib';
 
-import { defaultFeedYears, fetchNvdPages } from '../scripts/nvd-fetch.mjs';
+import { defaultFeedYears, fetchNvdPages, readFeed } from '../scripts/nvd-fetch.mjs';
 
 function gzipJson(obj) {
   return gzipSync(Buffer.from(JSON.stringify(obj)));
@@ -60,6 +60,50 @@ test('fetchNvdPages reads yearly gzip feeds and invokes onVuln', async () => {
   assert.equal(info.total, 2);
   assert.equal(info.source, 'feeds');
   assert.equal(info.sampled, false);
+});
+
+test('readFeed yields what JSON.parse would, whatever the entries hold', () => {
+  const feed = {
+    resultsPerPage: 3,
+    nested: { list: [1, [2]], vulnerabilities: [{ not: 'this one' }] },
+    vulnerabilities: [
+      { cve: { id: 'CVE-1', text: 'quote \\" brace } bracket ] and \\\\' } },
+      { cve: { id: 'CVE-2', text: 'é 漏洞 🐛', vulnerabilities: [{ a: [] }, {}] } },
+      { cve: { id: 'CVE-3', text: '"vulnerabilities": [' } }
+    ],
+    totalResults: 3,
+    note: 'after the list'
+  };
+  for (const text of [JSON.stringify(feed), JSON.stringify(feed, null, 2)]) {
+    const seen = [];
+    const head = readFeed(Buffer.from(text), (v) => seen.push(v));
+    assert.deepEqual(seen, feed.vulnerabilities);
+    assert.deepEqual(head, { ...feed, vulnerabilities: [] });
+  }
+  for (const bare of [{ totalResults: 0, vulnerabilities: [] }, { totalResults: 0 }]) {
+    assert.deepEqual(readFeed(Buffer.from(JSON.stringify(bare)), assert.fail), bare);
+  }
+});
+
+test('readFeed never turns the whole feed into one string', () => {
+  // A string tops out at 512 MiB and the 2026 feed is larger than that.
+  const buf = Buffer.from(JSON.stringify(feedPayload(Array.from({ length: 500 }, (_, i) => i))));
+  const { toString } = buf;
+  let longest = 0;
+  buf.toString = function (encoding, start = 0, end = this.length) {
+    longest = Math.max(longest, end - start);
+    return toString.call(this, encoding, start, end);
+  };
+  let seen = 0;
+  assert.equal(readFeed(buf, () => seen++).totalResults, 500);
+  assert.equal(seen, 500);
+  assert.ok(longest < 100, `converted ${longest} bytes at once`);
+});
+
+test('readFeed rejects a feed that was cut short', () => {
+  const text = JSON.stringify(feedPayload(['CVE-1', 'CVE-2']));
+  assert.throws(() => readFeed(Buffer.from(text.slice(0, -5)), () => {}), SyntaxError);
+  assert.throws(() => readFeed(Buffer.from(''), () => {}), SyntaxError);
 });
 
 test('fetchNvdPages sample-pages stops before later years', async () => {
